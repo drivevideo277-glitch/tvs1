@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thư Viện Số – Smart Reading Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --bg2: #12162a;
+    --bg3: #1a1f38;
+    --card: #1e2440;
+    --card2: #252c4a;
+    --accent: #f5a623;
+    --accent2: #e8874a;
+    --accent3: #4fc3f7;
+    --text: #e8eaf6;
+    --text2: #9fa8c0;
+    --text3: #5c6580;
+    --border: rgba(255,255,255,0.07);
+    --glow: rgba(245,166,35,0.15);
+    --radius: 16px;
+    --radius-sm: 10px;
+
+    /* Category colors */
+    --cat1: #f06292;
+    --cat2: #64b5f6;
+    --cat3: #81c784;
+    --cat4: #ffb74d;
+    --cat5: #ce93d8;
+    --cat6: #4fc3f7;
+    --cat7: #a5d6a7;
+    --cat8: #ef9a9a;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG texture */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(79,195,247,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(245,166,35,0.06) 0%, transparent 50%);
+    pointer-events:none; z-index:0;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    position: sticky; top:0; z-index:100;
+    background: rgba(13,15,26,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 1.5rem;
+    height: 70px;
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 0.75rem;
+    text-decoration: none; flex-shrink: 0;
+  }
+  .logo-icon {
+    width:42px; height:42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px;
+    display: flex; align-items:center; justify-content:center;
+    font-size: 1.3rem;
+    box-shadow: 0 4px 16px rgba(245,166,35,0.3);
+  }
+  .logo-text { display:flex; flex-direction:column; line-height:1.1; }
+  .logo-text span:first-child {
+    font-family: 'Playfair Display', serif;
+    font-weight:700; font-size:1.05rem; color:var(--accent);
+  }
+  .logo-text span:last-child {
+    font-size:0.65rem; color:var(--text2); letter-spacing:0.12em; text-transform:uppercase;
+  }
+
+  /* Search bar */
+  .search-wrap {
+    flex:1; max-width:480px; position:relative;
+  }
+  .search-wrap input {
+    width:100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.55rem 1rem 0.55rem 2.8rem;
+    color: var(--text);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 0.88rem;
+    outline:none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-wrap input::placeholder { color: var(--text3); }
+  .search-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+  .search-wrap .search-icon {
+    position:absolute; left:0.85rem; top:50%; transform:translateY(-50%);
+    color:var(--text3); font-size:1rem; pointer-events:none;
+  }
+  .search-results {
+    display:none;
+    position:absolute; top:calc(100% + 8px); left:0; right:0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow:hidden;
+    z-index:200;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .search-results.active { display:block; }
+  .search-result-item {
+    padding: 0.75rem 1rem;
+    cursor:pointer;
+    display:flex; align-items:center; gap:0.75rem;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-result-item:last-child { border-bottom:none; }
+  .search-result-item:hover { background: var(--card2); }
+  .search-result-item .sri-emoji { font-size:1.2rem; flex-shrink:0; }
+  .search-result-item .sri-info { display:flex; flex-direction:column; }
+  .search-result-item .sri-title { font-size:0.85rem; font-weight:600; }
+  .search-result-item .sri-cat { font-size:0.72rem; color:var(--text2); }
+
+  /* Theme switcher */
+  .theme-switcher {
+    display:flex; gap:0.4rem; margin-left:auto; flex-shrink:0;
+  }
+  .theme-btn {
+    width:24px; height:24px; border-radius:50%; border:2px solid transparent;
+    cursor:pointer; transition:transform 0.2s, border-color 0.2s;
+  }
+  .theme-btn:hover { transform:scale(1.2); }
+  .theme-btn.active { border-color: white; }
+  .theme-btn.t-dark { background: #0d0f1a; border-color: #666; }
+  .theme-btn.t-ocean { background: linear-gradient(135deg,#0f2027,#2c5364); }
+  .theme-btn.t-forest { background: linear-gradient(135deg,#1a2a1a,#2d5a27); }
+  .theme-btn.t-rose { background: linear-gradient(135deg,#2a1a1a,#5a2727); }
+  .theme-btn.t-light { background: linear-gradient(135deg,#f0f0f0,#d0d0d0); border-color:#bbb; }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align:center; padding:3.5rem 2rem 2rem;
+    position:relative; z-index:1;
+  }
+  .hero h1 {
+    font-family:'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight:900;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    background-clip:text;
+    margin-bottom:0.6rem;
+    line-height:1.15;
+  }
+  .hero p {
+    color:var(--text2); font-size:1rem; max-width:520px; margin:0 auto 1.5rem;
+    line-height:1.65;
+  }
+  .hero-stats {
+    display:flex; justify-content:center; gap:2.5rem; flex-wrap:wrap;
+  }
+  .stat { text-align:center; }
+  .stat strong { display:block; font-size:1.6rem; font-weight:700; color:var(--accent); font-family:'Playfair Display',serif; }
+  .stat span { font-size:0.75rem; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em; }
+
+  /* ===== SHELF GRID ===== */
+  .shelf-section {
+    max-width:1280px; margin:0 auto; padding:1rem 2rem 4rem;
+    position:relative; z-index:1;
+  }
+  .section-label {
+    font-size:0.75rem; letter-spacing:0.15em; text-transform:uppercase;
+    color:var(--text3); margin-bottom:1.2rem;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .shelf-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap:1rem;
+  }
+
+  /* ===== SHELF CARD (closed) ===== */
+  .shelf-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor:pointer;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    overflow:hidden;
+    position:relative;
+  }
+  .shelf-card::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background: var(--cat-color, var(--accent));
+    opacity:0.8;
+  }
+  .shelf-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+    border-color: rgba(255,255,255,0.15);
+  }
+  .shelf-card.open {
+    border-color: var(--cat-color, var(--accent));
+    box-shadow: 0 0 0 1px var(--cat-color, var(--accent)), 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .shelf-header {
+    padding:1.2rem 1rem 1rem;
+    display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+    text-align:center;
+  }
+  .shelf-emoji { font-size:2.2rem; line-height:1; }
+  .shelf-title {
+    font-weight:700; font-size:0.9rem; color:var(--text);
+    line-height:1.3;
+  }
+  .shelf-count {
+    font-size:0.72rem; color:var(--text3);
+    background:var(--bg3); border-radius:50px; padding:0.2rem 0.6rem;
+  }
+  .shelf-toggle {
+    display:flex; align-items:center; justify-content:center;
+    padding:0.5rem;
+    border-top:1px solid var(--border);
+    font-size:0.75rem; color:var(--text3); gap:0.3rem;
+    transition:color 0.2s;
+  }
+  .shelf-card:hover .shelf-toggle, .shelf-card.open .shelf-toggle { color:var(--accent); }
+  .shelf-toggle .arrow { transition:transform 0.3s; display:inline-block; }
+  .shelf-card.open .shelf-toggle .arrow { transform:rotate(180deg); }
+
+  /* ===== DRAWER (expanded shelf) ===== */
+  .drawer-overlay {
+    display:none;
+    position:fixed; inset:0; z-index:200;
+    background:rgba(0,0,0,0.6);
+    backdrop-filter:blur(4px);
+    animation:fadeIn 0.2s ease;
+  }
+  .drawer-overlay.active { display:block; }
+
+  .drawer {
+    position:fixed; right:0; top:0; bottom:0;
+    width: min(580px, 95vw);
+    background: var(--bg2);
+    z-index:201;
+    display:flex; flex-direction:column;
+    transform:translateX(100%);
+    transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    border-left:1px solid var(--border);
+  }
+  .drawer.active { transform:translateX(0); }
+
+  .drawer-top {
+    padding:1.5rem;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:1rem;
+    background: var(--bg3);
+  }
+  .drawer-top .d-emoji { font-size:2rem; }
+  .drawer-top .d-info { flex:1; }
+  .drawer-top .d-title {
+    font-family:'Playfair Display',serif;
+    font-size:1.3rem; font-weight:700; color:var(--text);
+  }
+  .drawer-top .d-desc { font-size:0.8rem; color:var(--text2); margin-top:0.2rem; }
+  .drawer-close {
+    background:var(--bg); border:1px solid var(--border);
+    color:var(--text2); width:36px; height:36px; border-radius:50%;
+    font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:background 0.2s, color 0.2s;
+    flex-shrink:0;
+  }
+  .drawer-close:hover { background:var(--card2); color:var(--text); }
+
+  .drawer-body { flex:1; overflow-y:auto; padding:1.5rem; }
+  .drawer-body::-webkit-scrollbar { width:5px; }
+  .drawer-body::-webkit-scrollbar-track { background:transparent; }
+  .drawer-body::-webkit-scrollbar-thumb { background:var(--text3); border-radius:3px; }
+
+  /* Books list in drawer */
+  .book-list { display:flex; flex-direction:column; gap:0.85rem; }
+  .book-item {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:1rem 1.1rem;
+    cursor:pointer;
+    transition:background 0.2s, border-color 0.2s, transform 0.15s;
+    display:flex; align-items:center; gap:1rem;
+  }
+  .book-item:hover {
+    background:var(--card2);
+    border-color:rgba(255,255,255,0.15);
+    transform:translateX(4px);
+  }
+  .book-cover {
+    width:56px; height:72px;
+    border-radius:6px;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem;
+    box-shadow: 3px 3px 10px rgba(0,0,0,0.3), inset 0 0 20px rgba(255,255,255,0.04);
+  }
+  .book-info { flex:1; }
+  .book-info .b-title { font-weight:600; font-size:0.9rem; margin-bottom:0.2rem; }
+  .book-info .b-author { font-size:0.75rem; color:var(--text2); margin-bottom:0.5rem; }
+  .book-info .b-tags { display:flex; gap:0.4rem; flex-wrap:wrap; }
+  .b-tag {
+    font-size:0.65rem; padding:0.15rem 0.5rem; border-radius:50px;
+    background:var(--bg3); color:var(--text2); border:1px solid var(--border);
+  }
+  .book-arrow { color:var(--text3); font-size:1rem; }
+
+  /* ===== BOOK VIEWER MODAL ===== */
+  .modal-overlay {
+    display:none;
+    position:fixed; inset:0; z-index:300;
+    background:rgba(0,0,0,0.85);
+    backdrop-filter:blur(8px);
+    animation:fadeIn 0.2s ease;
+  }
+  .modal-overlay.active { display:flex; align-items:center; justify-content:center; padding:1rem; }
+
+  .modal {
+    background:var(--bg2);
+    border-radius:20px;
+    width:min(700px, 95vw);
+    max-height:90vh;
+    display:flex; flex-direction:column;
+    border:1px solid var(--border);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+    animation:slideUp 0.3s ease;
+    overflow:hidden;
+  }
+
+  .modal-header {
+    padding:1.25rem 1.5rem;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:1rem;
+    background:var(--bg3);
+  }
+  .modal-header .mh-emoji { font-size:1.8rem; }
+  .modal-header .mh-info { flex:1; }
+  .modal-header .mh-title { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700; }
+  .modal-header .mh-author { font-size:0.78rem; color:var(--text2); }
+  .modal-close {
+    background:var(--bg); border:1px solid var(--border);
+    color:var(--text2); width:34px; height:34px; border-radius:50%;
+    font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; flex-shrink:0;
+  }
+  .modal-close:hover { background:var(--card2); color:var(--text); }
+
+  /* Format selector */
+  .format-selector {
+    padding:1.25rem 1.5rem;
+    border-bottom:1px solid var(--border);
+  }
+  .format-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); margin-bottom:0.75rem; }
+  .format-tabs { display:flex; gap:0.6rem; flex-wrap:wrap; }
+  .fmt-tab {
+    display:flex; align-items:center; gap:0.5rem;
+    padding:0.55rem 1rem;
+    border-radius:50px;
+    border:1.5px solid var(--border);
+    background:var(--card);
+    color:var(--text2);
+    cursor:pointer;
+    font-size:0.82rem; font-weight:500;
+    transition:all 0.2s;
+    font-family:'Be Vietnam Pro',sans-serif;
+  }
+  .fmt-tab:hover { border-color:var(--accent); color:var(--accent); background:var(--glow); }
+  .fmt-tab.active {
+    border-color:var(--accent);
+    background: linear-gradient(135deg, rgba(245,166,35,0.2), rgba(232,135,74,0.1));
+    color:var(--accent);
+    box-shadow:0 0 12px var(--glow);
+  }
+  .fmt-tab .ft-icon { font-size:1rem; }
+
+  /* Content area */
+  .modal-content { flex:1; overflow-y:auto; padding:1.5rem; }
+  .modal-content::-webkit-scrollbar { width:5px; }
+  .modal-content::-webkit-scrollbar-thumb { background:var(--text3); border-radius:3px; }
+
+  .content-panel { display:none; animation:fadeIn 0.3s ease; }
+  .content-panel.active { display:block; }
+
+  /* Reading panel */
+  .reading-text {
+    font-size:1rem; line-height:1.85; color:var(--text);
+    font-family:'Be Vietnam Pro',sans-serif;
+  }
+  .reading-text h3 {
+    font-family:'Playfair Display',serif; font-size:1.2rem;
+    color:var(--accent); margin:1.5rem 0 0.75rem;
+  }
+  .reading-text p { margin-bottom:1rem; color:var(--text2); }
+  .reading-text .first-letter::first-letter {
+    font-size:3rem; font-family:'Playfair Display',serif;
+    float:left; line-height:0.85; margin:0.05em 0.1em 0 0;
+    color:var(--accent);
+  }
+
+  /* Comic panel */
+  .comic-reader-wrap { display:flex; flex-direction:column; gap:1rem; }
+  .comic-nav-bar {
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--bg3); border-radius:10px; padding:0.6rem 1rem;
+    gap:0.75rem;
+  }
+  .comic-chapter-tabs { display:flex; gap:0.4rem; flex-wrap:wrap; }
+  .comic-ch-btn {
+    padding:0.3rem 0.75rem; border-radius:50px;
+    border:1.5px solid var(--border); background:var(--card);
+    color:var(--text2); font-size:0.78rem; font-weight:600; cursor:pointer;
+    font-family:'Be Vietnam Pro',sans-serif; transition:all 0.2s;
+  }
+  .comic-ch-btn.active { background:var(--accent); border-color:var(--accent); color:#111; }
+  .comic-ch-btn:hover:not(.active) { border-color:var(--accent); color:var(--accent); }
+  .comic-page-info { font-size:0.75rem; color:var(--text3); white-space:nowrap; }
+
+  .comic-strip {
+    display:flex; flex-direction:column; gap:0.5rem;
+  }
+  .comic-row { display:flex; gap:0.5rem; }
+  .comic-row.full { flex-direction:column; }
+
+  .comic-panel {
+    border-radius:10px; overflow:hidden;
+    border:2px solid var(--border);
+    background:var(--card);
+    position:relative;
+    flex:1;
+    min-height:160px;
+    display:flex; flex-direction:column;
+  }
+  .comic-panel.tall { min-height:240px; }
+  .comic-panel.wide { flex:2; }
+
+  .comic-panel .cp-art {
+    flex:1;
+    display:flex; align-items:center; justify-content:center;
+    font-size:4rem;
+    background: linear-gradient(135deg, var(--card2), var(--bg3));
+    position:relative;
+    overflow:hidden;
+    min-height:120px;
+  }
+  .comic-panel .cp-art-bg {
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:6rem; opacity:0.15;
+    filter:blur(2px);
+  }
+  .comic-panel .cp-art-main {
+    position:relative; z-index:1;
+    font-size:3.5rem; text-align:center;
+  }
+  .comic-panel .cp-art::after {
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.6));
+  }
+  .comic-panel .cp-bubble {
+    position:absolute; top:8px; left:8px; right:8px;
+    background:white; color:#111;
+    border-radius:12px 12px 12px 4px;
+    padding:0.45rem 0.6rem;
+    font-size:0.72rem; font-weight:600; line-height:1.4; z-index:2;
+    box-shadow:2px 3px 8px rgba(0,0,0,0.3);
+    border-left:3px solid #f5a623;
+  }
+  .comic-panel .cp-thought {
+    position:absolute; top:8px; right:8px; left:8px;
+    background:rgba(230,240,255,0.95); color:#111;
+    border-radius:50%; padding:0.5rem 0.7rem;
+    font-size:0.7rem; font-style:italic; font-weight:500; line-height:1.4; z-index:2;
+    border-radius:20px;
+    box-shadow:2px 3px 8px rgba(0,0,0,0.3);
+  }
+  .comic-panel .cp-narrate {
+    position:absolute; top:0; left:0; right:0;
+    background:rgba(20,30,60,0.92); color:#cce8ff;
+    padding:0.4rem 0.7rem;
+    font-size:0.68rem; font-weight:500; line-height:1.4; z-index:2;
+    letter-spacing:0.02em;
+  }
+  .comic-panel .cp-caption {
+    padding:0.4rem 0.6rem;
+    font-size:0.72rem; font-weight:700; color:var(--text);
+    text-align:center; background:var(--bg3);
+    border-top:1px solid var(--border);
+  }
+  .comic-nav-prev-next {
+    display:flex; gap:0.5rem;
+  }
+  .comic-nav-btn {
+    padding:0.3rem 0.8rem; border-radius:8px;
+    background:var(--bg3); border:1px solid var(--border);
+    color:var(--text2); cursor:pointer; font-size:0.8rem; font-weight:600;
+    font-family:'Be Vietnam Pro',sans-serif; transition:all 0.2s;
+  }
+  .comic-nav-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+  .comic-nav-btn:disabled { opacity:0.3; cursor:default; }
+  .cp-sfx {
+    position:absolute; bottom:38px; right:8px;
+    font-size:1.4rem; font-weight:900; color:#ff4444;
+    text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;
+    z-index:2; transform:rotate(-8deg);
+    font-family:'Playfair Display',serif; pointer-events:none;
+  }
+
+  /* Video panel */
+  .video-grid { display:flex; flex-direction:column; gap:1rem; }
+  .video-card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    overflow:hidden;
+    display:flex; gap:0; flex-direction:column;
+  }
+  .video-thumb {
+    height:180px;
+    background: linear-gradient(135deg, var(--bg3), var(--card2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:3.5rem; position:relative; cursor:pointer;
+    transition:filter 0.2s;
+  }
+  .video-thumb:hover { filter:brightness(1.15); }
+  .video-thumb .play-btn {
+    position:absolute;
+    width:56px; height:56px;
+    background:rgba(245,166,35,0.9);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem;
+    box-shadow:0 4px 16px rgba(245,166,35,0.4);
+    transition:transform 0.2s;
+  }
+  .video-thumb:hover .play-btn { transform:scale(1.08); }
+  .video-info { padding:0.85rem 1rem; }
+  .video-info .vi-title { font-weight:600; font-size:0.88rem; margin-bottom:0.25rem; }
+  .video-info .vi-meta { font-size:0.73rem; color:var(--text2); display:flex; gap:0.5rem; }
+  .video-info .vi-dot::before { content:'·'; }
+
+  /* Audio panel */
+  .audio-player {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    padding:1.5rem;
+    text-align:center; margin-bottom:1rem;
+  }
+  .audio-player .ap-book-art { font-size:5rem; margin-bottom:1rem; }
+  .audio-player .ap-title { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; margin-bottom:0.25rem; }
+  .audio-player .ap-author { color:var(--text2); font-size:0.82rem; margin-bottom:1.5rem; }
+  .progress-bar-wrap {
+    height:6px; background:var(--bg3); border-radius:3px; margin-bottom:0.5rem;
+    position:relative; cursor:pointer; overflow:hidden;
+  }
+  .progress-bar-fill {
+    height:100%; width:35%; background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border-radius:3px; transition:width 0.1s;
+  }
+  .audio-time { display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text2); margin-bottom:1rem; }
+  .audio-controls { display:flex; align-items:center; justify-content:center; gap:1rem; }
+  .audio-btn {
+    background:var(--bg3); border:1px solid var(--border); color:var(--text);
+    width:40px; height:40px; border-radius:50%; font-size:1rem;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; font-family:'Be Vietnam Pro',sans-serif;
+  }
+  .audio-btn:hover { background:var(--card2); }
+  .audio-btn.play {
+    width:52px; height:52px; font-size:1.2rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none; color:#111; box-shadow:0 4px 16px rgba(245,166,35,0.3);
+  }
+  .audio-btn.play:hover { transform:scale(1.05); }
+  .chapter-list { display:flex; flex-direction:column; gap:0.5rem; }
+  .chapter-item {
+    padding:0.65rem 1rem; background:var(--card); border:1px solid var(--border);
+    border-radius:8px; display:flex; align-items:center; gap:0.75rem; cursor:pointer;
+    transition:background 0.2s;
+  }
+  .chapter-item:hover { background:var(--card2); }
+  .chapter-item.active { border-color:var(--accent); }
+  .ch-num { font-size:0.7rem; color:var(--text3); width:20px; text-align:right; flex-shrink:0; }
+  .ch-name { flex:1; font-size:0.83rem; font-weight:500; }
+  .ch-dur { font-size:0.72rem; color:var(--text2); }
+
+  /* Summary panel */
+  .summary-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:1.25rem; margin-bottom:1rem;
+  }
+  .summary-card h4 {
+    font-family:'Playfair Display',serif; font-size:1rem; color:var(--accent); margin-bottom:0.75rem;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .summary-card p { font-size:0.85rem; color:var(--text2); line-height:1.7; }
+  .key-points { list-style:none; }
+  .key-points li {
+    padding:0.5rem 0; border-bottom:1px solid var(--border);
+    font-size:0.83rem; color:var(--text2); display:flex; gap:0.5rem;
+    line-height:1.5;
+  }
+  .key-points li::before { content:'✦'; color:var(--accent); font-size:0.65rem; flex-shrink:0; margin-top:0.15rem; }
+  .key-points li:last-child { border-bottom:none; }
+
+  /* ===== READER ===== */
+  .reader-wrap {}
+  .reader-controls-top {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:1rem; gap:0.5rem; flex-wrap:wrap;
+  }
+  .reader-chapter-tabs {
+    display:flex; gap:0.3rem; flex-wrap:wrap;
+  }
+  .rct-btn {
+    width:30px; height:30px; border-radius:50%;
+    border:1.5px solid var(--border);
+    background:var(--bg3); color:var(--text2);
+    font-size:0.75rem; font-weight:600; cursor:pointer;
+    transition:all 0.2s; font-family:'Be Vietnam Pro',sans-serif;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .rct-btn.active { background:var(--accent); border-color:var(--accent); color:#111; }
+  .rct-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .reader-font-controls { display:flex; gap:0.4rem; }
+  .rfont-btn {
+    padding:0.3rem 0.6rem; border-radius:6px;
+    background:var(--bg3); border:1px solid var(--border);
+    color:var(--text2); cursor:pointer; font-size:0.75rem; font-weight:700;
+    font-family:'Be Vietnam Pro',sans-serif; transition:all 0.2s;
+  }
+  .rfont-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .reader-chapter-title {
+    font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700;
+    color:var(--accent); margin-bottom:1.2rem;
+    padding-bottom:0.75rem; border-bottom:1px solid var(--border);
+  }
+  .reader-nav {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:2rem; padding-top:1.25rem; border-top:1px solid var(--border);
+    gap:1rem;
+  }
+  .reader-nav-btn {
+    padding:0.5rem 1.1rem; border-radius:8px;
+    background:var(--bg3); border:1px solid var(--border);
+    color:var(--text2); cursor:pointer; font-size:0.82rem; font-weight:600;
+    font-family:'Be Vietnam Pro',sans-serif; transition:all 0.2s;
+  }
+  .reader-nav-btn:hover:not(:disabled) { background:var(--card2); border-color:var(--accent); color:var(--accent); }
+  .reader-nav-btn:disabled { opacity:0.3; cursor:default; }
+  .reader-page-info { font-size:0.78rem; color:var(--text3); }
+
+  /* ===== TTS AUDIO PLAYER ===== */
+  .tts-status-bar {
+    display:flex; align-items:center; gap:0.75rem;
+    background:var(--bg3); border-radius:10px; padding:0.6rem 1rem;
+    margin-bottom:1rem;
+  }
+  .tts-wave {
+    display:flex; align-items:center; gap:2px; height:20px;
+  }
+  .tts-bar {
+    width:3px; height:6px; background:var(--text3);
+    border-radius:2px; transition:height 0.1s;
+  }
+  .tts-wave.active .tts-bar {
+    background:var(--accent);
+    animation: ttsWave 0.6s ease-in-out infinite alternate;
+    height: 14px;
+  }
+  @keyframes ttsWave {
+    0% { height:4px; }
+    100% { height:18px; }
+  }
+  .tts-status-txt { font-size:0.8rem; color:var(--text2); flex:1; }
+  .tts-reading-preview {
+    background:var(--bg3); border-radius:8px; padding:0.75rem 1rem;
+    font-size:0.82rem; color:var(--text2); line-height:1.55;
+    min-height:56px; margin-bottom:1rem;
+    border-left:3px solid var(--accent);
+  }
+  .tts-controls {
+    display:flex; align-items:center; justify-content:center; gap:0.75rem;
+    margin-bottom:0.75rem;
+  }
+  .tts-speed-label {
+    text-align:center; font-size:0.75rem; color:var(--text3); margin-bottom:1rem;
+  }
+  .tts-voice-row {
+    display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;
+  }
+  .tts-note {
+    font-size:0.75rem; color:var(--text3); text-align:center;
+    margin-top:1rem; padding:0.6rem; background:var(--bg3); border-radius:8px;
+    line-height:1.5;
+  }
+
+  /* ===== YOUTUBE VIDEO ===== */
+  .video-intro-msg {
+    display:flex; align-items:center; gap:0.75rem;
+    background:var(--bg3); border-radius:10px; padding:0.75rem 1rem;
+    font-size:0.85rem; color:var(--text2); margin-bottom:1rem;
+  }
+  .yt-card { cursor:pointer; }
+  .yt-thumb {
+    height:160px; position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .yt-thumb-bg {
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .yt-thumb-emoji { font-size:3rem; opacity:0.5; }
+  .yt-play-btn {
+    position:absolute;
+    width:52px; height:52px; background:#ff0000;
+    border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 16px rgba(255,0,0,0.4);
+    transition:transform 0.2s, box-shadow 0.2s;
+    z-index:2;
+  }
+  .yt-card:hover .yt-play-btn { transform:scale(1.1); box-shadow:0 6px 24px rgba(255,0,0,0.5); }
+  .yt-badge {
+    position:absolute; bottom:8px; right:8px;
+    background:#ff0000; color:white; font-size:0.65rem; font-weight:700;
+    padding:0.2rem 0.5rem; border-radius:4px; letter-spacing:0.05em; z-index:2;
+  }
+  .yt-embed-wrap {
+    background:var(--bg3); border-radius:var(--radius-sm); overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .yt-embed-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0.75rem 1rem; border-bottom:1px solid var(--border);
+  }
+  .yt-iframe-wrap {
+    width:100%; height:400px; background:#000;
+  }
+  .yt-note {
+    font-size:0.75rem; color:var(--text3); padding:0.6rem 1rem;
+  }
+  .yt-direct-btn {
+    display:block; text-align:center; margin:0 1rem 1rem;
+    padding:0.6rem; background:#ff0000; color:white;
+    border-radius:8px; text-decoration:none; font-size:0.85rem; font-weight:600;
+    transition:background 0.2s;
+  }
+  .yt-direct-btn:hover { background:#cc0000; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+  /* ===== THEME VARIANTS ===== */
+  body.theme-ocean {
+    --bg:#071520; --bg2:#0a1c2e; --bg3:#0d2540;
+    --card:#0f2d4a; --card2:#143455;
+    --accent:#00d4aa; --accent2:#0097a7; --accent3:#80cbc4;
+    --glow:rgba(0,212,170,0.15);
+  }
+  body.theme-forest {
+    --bg:#081508; --bg2:#0c1e0c; --bg3:#102810;
+    --card:#132813; --card2:#1a3a1a;
+    --accent:#76c442; --accent2:#558b2f; --accent3:#a5d6a7;
+    --glow:rgba(118,196,66,0.15);
+  }
+  body.theme-rose {
+    --bg:#150810; --bg2:#1e0f1a; --bg3:#281525;
+    --card:#311a2c; --card2:#3d2238;
+    --accent:#f48fb1; --accent2:#e91e63; --accent3:#f8bbd0;
+    --glow:rgba(244,143,177,0.15);
+  }
+  body.theme-light {
+    --bg:#f5f5f5; --bg2:#ffffff; --bg3:#efefef;
+    --card:#ffffff; --card2:#f0f0f0;
+    --accent:#d4680a; --accent2:#e8874a; --accent3:#1976d2;
+    --text:#1a1a2e; --text2:#555577; --text3:#9999aa;
+    --border:rgba(0,0,0,0.08);
+    --glow:rgba(212,104,10,0.12);
+  }
+
+  .film-badge {
+    display:inline-flex; align-items:center; gap:0.3rem;
+    font-size:0.63rem; padding:0.15rem 0.5rem; border-radius:50px;
+    background:linear-gradient(135deg,#ff6f00,#e65100);
+    color:white; font-weight:700; letter-spacing:0.04em;
+    box-shadow:0 2px 6px rgba(255,111,0,0.3);
+  }
+  /* Responsive */
+  @media(max-width:640px){
+    header { padding:0 1rem; }
+    .shelf-section { padding:1rem 1rem 3rem; }
+    .shelf-grid { grid-template-columns:repeat(2, 1fr); }
+    .comic-grid { grid-template-columns:1fr; }
+    .hero { padding:2rem 1rem 1.5rem; }
+    .hero-stats { gap:1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">📚</div>
+    <div class="logo-text">
+      <span>Thư Viện Số</span>
+      <span>Smart Reading Hub</span>
+    </div>
+  </a>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Tìm kiếm sách, tác giả, thể loại…" autocomplete="off">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <div class="theme-switcher">
+    <div class="theme-btn t-dark active" title="Tối" onclick="setTheme('','dark')"></div>
+    <div class="theme-btn t-ocean" title="Đại dương" onclick="setTheme('theme-ocean','ocean')"></div>
+    <div class="theme-btn t-forest" title="Rừng xanh" onclick="setTheme('theme-forest','forest')"></div>
+    <div class="theme-btn t-rose" title="Hoa hồng" onclick="setTheme('theme-rose','rose')"></div>
+    <div class="theme-btn t-light" title="Sáng" onclick="setTheme('theme-light','light')"></div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>📖 Kho Tri Thức Số</h1>
+  <p>Khám phá thế giới sách không giới hạn — đọc truyện, xem truyện tranh, nghe audio, xem video tóm tắt và hơn thế nữa.</p>
+  <div class="hero-stats">
+    <div class="stat"><strong>1,280+</strong><span>Đầu sách</span></div>
+    <div class="stat"><strong>9</strong><span>Thể loại</span></div>
+    <div class="stat"><strong>5</strong><span>Hình thức đọc</span></div>
+    <div class="stat"><strong>85</strong><span>Sách → Phim</span></div>
+  </div>
+</div>
+
+<!-- SHELF SECTION -->
+<div class="shelf-section">
+  <div class="section-label">📚 Các ngăn sách</div>
+  <div class="shelf-grid" id="shelfGrid"></div>
+</div>
+
+<!-- DRAWER OVERLAY -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-top">
+    <span class="d-emoji" id="drawerEmoji"></span>
+    <div class="d-info">
+      <div class="d-title" id="drawerTitle"></div>
+      <div class="d-desc" id="drawerDesc"></div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="book-list" id="bookList"></div>
+  </div>
+</div>
+
+<!-- BOOK MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleModalClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <span class="mh-emoji" id="modalEmoji"></span>
+      <div class="mh-info">
+        <div class="mh-title" id="modalTitle"></div>
+        <div class="mh-author" id="modalAuthor"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="format-selector">
+      <div class="format-label">Chọn hình thức đọc / xem</div>
+      <div class="format-tabs">
+        <button class="fmt-tab active" onclick="switchFormat('read',this)"><span class="ft-icon">📖</span> Đọc truyện</button>
+        <button class="fmt-tab" onclick="switchFormat('comic',this)"><span class="ft-icon">🎨</span> Truyện tranh</button>
+        <button class="fmt-tab" onclick="switchFormat('video',this)"><span class="ft-icon">▶️</span> Xem video</button>
+        <button class="fmt-tab" onclick="switchFormat('audio',this)"><span class="ft-icon">🎧</span> Nghe audio</button>
+        <button class="fmt-tab" onclick="switchFormat('summary',this)"><span class="ft-icon">💡</span> Tóm tắt</button>
+      </div>
+    </div>
+    <div class="modal-content">
+      <div class="content-panel active" id="panel-read"></div>
+      <div class="content-panel" id="panel-comic"></div>
+      <div class="content-panel" id="panel-video"></div>
+      <div class="content-panel" id="panel-audio"></div>
+      <div class="content-panel" id="panel-summary"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================================================
+// DATA
+// ======================================================
+const shelves = [
+  {
+    id:'chuyen-the', emoji:'🎬', title:'Chuyển Thể Thành Phim', color:'#ff7043',
+    desc:'Những tác phẩm văn học đã được dựng thành phim điện ảnh',
+    count:'85 cuốn',
+    books:[
+      {
+        emoji:'🌧️', title:'Mưa Đỏ', author:'Chu Lai',
+        tags:['Chiến tranh','Việt Nam','Chuyển thể phim'],
+        coverBg:'linear-gradient(135deg,#7f0000,#c62828)',
+        excerpt:'Câu chuyện về những người lính trong cuộc kháng chiến chống Mỹ — tình yêu, mất mát, và tinh thần bất khuất của người lính Việt Nam trên chiến trường khốc liệt.',
+        comicPanels:[
+          {emoji:'🪖',bubble:'Trận địa đỏ máu... nhưng chúng ta không lùi bước!',art:'🔥',type:'narrate'},
+          {emoji:'💔',bubble:'Hứa với anh... dù thế nào cũng phải sống sót trở về.',art:'🌧️'},
+          {emoji:'⚔️',bubble:'Đồng đội ơi! Xung phong!',art:'💥',sfx:'BÙM!'},
+          {emoji:'🌅',bubble:'Sau tất cả... vẫn còn đó bầu trời Việt Nam.',art:'🇻🇳'},
+          {emoji:'📝',bubble:'Những trang nhật ký ướt đẫm mưa và máu.',art:'📖'},
+          {emoji:'🎖️',bubble:'Họ chiến đấu không vì danh vọng, chỉ vì đất nước.',art:'🌹'},
+        ],
+        videos:['Mưa Đỏ - Phim chiến tranh Việt Nam','Chu Lai - Nhà văn của người lính','Điện ảnh Việt về chiến tranh'],
+        chapters:['Chương 1: Lên đường','Chương 2: Chiến trường','Chương 3: Tình yêu thời bom đạn','Chương 4: Hy sinh','Chương 5: Trở về'],
+        summary:'Tiểu thuyết của Chu Lai khắc họa sâu sắc số phận người lính Việt Nam, được chuyển thể thành bộ phim chiến tranh xúc động.',
+        keyPoints:['Hiện thực chiến tranh không tô vẽ','Tình đồng đội thiêng liêng','Tình yêu và mất mát thời chiến','Bản lĩnh và nhân cách người lính Cụ Hồ'],
+        filmInfo:{year:2022, director:'Đặng Tất Bình', note:'Phim chiến tranh Việt Nam 2022'}
+      },
+      {
+        emoji:'🌼', title:'Tôi Thấy Hoa Vàng Trên Cỏ Xanh', author:'Nguyễn Nhật Ánh',
+        tags:['Tuổi thơ','Lãng mạn','Chuyển thể phim'],
+        coverBg:'linear-gradient(135deg,#e65100,#f9a825)',
+        excerpt:'Câu chuyện tuổi thơ trong sáng và xúc động về hai anh em Thiều và Tường ở miền quê Việt Nam — những trò nghịch ngợm, mối tình đầu và những bài học về cuộc sống.',
+        comicPanels:[
+          {emoji:'🌻',bubble:'Cánh đồng hoa vàng... đẹp như trong giấc mơ!',art:'🌾'},
+          {emoji:'👦',bubble:'Thiều ơi! Chờ tao với!',art:'🌿'},
+          {emoji:'🦋',bubble:'Nàng tiên của tao... chỉ tao mới thấy thôi.',art:'✨',type:'thought'},
+          {emoji:'🌧️',bubble:'Sao mưa mãi vậy trời... như lòng tao buồn.',art:'💧'},
+          {emoji:'📚',bubble:'Mỗi bài học ở đây là một mảnh tuổi thơ.',art:'🏫'},
+          {emoji:'🌅',bubble:'Và tuổi thơ... không bao giờ quay trở lại.',art:'🌈'},
+        ],
+        videos:['Tôi Thấy Hoa Vàng - Trailer phim','Nguyễn Nhật Ánh và tuổi thơ Việt','Phim trường Phú Yên đẹp mê hồn'],
+        chapters:['Chương 1: Làng quê yêu dấu','Chương 2: Hai anh em','Chương 3: Mối tình đầu','Chương 4: Nàng tiên','Chương 5: Mùa hè cuối cùng','Chương 6: Ký ức mãi xanh'],
+        summary:'Tác phẩm của Nguyễn Nhật Ánh gợi lên ký ức tuổi thơ ngọt ngào, được chuyển thể thành phim điện ảnh ăn khách nhất lịch sử điện ảnh Việt Nam.',
+        keyPoints:['Vẻ đẹp bình dị của tuổi thơ nông thôn','Tình anh em ruột thịt','Mối tình đầu trong sáng','Miền Trung đẹp đẽ qua từng trang sách'],
+        filmInfo:{year:2015, director:'Victor Vũ', note:'Phim ăn khách nhất điện ảnh Việt 2015'}
+      },
+      {
+        emoji:'🎋', title:'Mắt Biếc', author:'Nguyễn Nhật Ánh',
+        tags:['Tình yêu','Lãng mạn','Chuyển thể phim'],
+        coverBg:'linear-gradient(135deg,#1a237e,#283593)',
+        excerpt:'Ngạn yêu Hà Lan từ thuở nhỏ, nhưng mối tình đơn phương ấy cứ mãi dang dở — qua bao năm tháng, qua bao đổi thay, đôi mắt biếc kia vẫn là nỗi ám ảnh không dứt.',
+        comicPanels:[
+          {emoji:'💙',bubble:'Đôi mắt biếc ấy... tao không thể nào quên.',art:'🌊',type:'thought'},
+          {emoji:'🌸',bubble:'Hà Lan, mày không hiểu đâu...',art:'🎋'},
+          {emoji:'🚂',bubble:'Con tàu lăn bánh... và Hà Lan bước lên.',art:'🌫️'},
+          {emoji:'📷',bubble:'Chụp hình kỷ niệm... dù biết không thuộc về nhau.',art:'🌼'},
+          {emoji:'🕰️',bubble:'Thời gian trôi... nhưng tình yêu không trôi được.',art:'⏳'},
+          {emoji:'👧',bubble:'Con bé có đôi mắt y như mẹ...',art:'💙'},
+        ],
+        videos:['Mắt Biếc - Trailer chính thức','Cảnh quay Hà Tĩnh trong phim','OST Mắt Biếc - Phan Mạnh Quỳnh'],
+        chapters:['Thuở ban đầu','Tình đơn phương','Chia ly','Những năm tháng xa','Gặp lại','Đôi mắt biếc'],
+        summary:'Câu chuyện tình yêu đơn phương day dứt suốt một đời người — được Victor Vũ chuyển thể thành phim điện ảnh xuất sắc.',
+        keyPoints:['Tình yêu không cần đáp lại vẫn đẹp','Ký ức tuổi học trò','Quê hương miền Trung qua ngòi bút Nguyễn Nhật Ánh','Âm nhạc và hình ảnh phim vượt cả mong đợi'],
+        filmInfo:{year:2019, director:'Victor Vũ', note:'Phim lãng mạn ăn khách 2019'}
+      },
+      {
+        emoji:'🌿', title:'Đất Rừng Phương Nam', author:'Đoàn Giỏi',
+        tags:['Lịch sử','Thiếu nhi','Miền Nam'],
+        coverBg:'linear-gradient(135deg,#1b5e20,#2e7d32)',
+        excerpt:'Câu chuyện về cậu bé An bị lạc cha mẹ trong thời kỳ kháng chiến, lưu lạc khắp vùng đất Nam Bộ hoang dã và gặp gỡ những con người hào sảng, nghĩa khí.',
+        comicPanels:[
+          {emoji:'🐊',bubble:'Rừng U Minh... đẹp mà nguy hiểm lắm!',art:'🌿',type:'narrate'},
+          {emoji:'👦',bubble:'Con phải tìm được cha mẹ!',art:'🏞️'},
+          {emoji:'🦅',bubble:'Ông Hai... dạy con bắt cá đi!',art:'🌊'},
+          {emoji:'🔥',bubble:'Quân giặc đến... Chạy mau!',art:'💥',sfx:'BINH!'},
+          {emoji:'🌺',bubble:'Đất này... là của ông cha ta!',art:'🇻🇳'},
+          {emoji:'🤝',bubble:'Dù khác nhau, ta đều là người Nam Bộ.',art:'🌾'},
+        ],
+        videos:['Đất Rừng Phương Nam - Phim 2023','Vẻ đẹp rừng U Minh','Đoàn Giỏi - Tác giả lớn miền Nam'],
+        chapters:['Cậu bé lạc đường','Vùng đất lạ','Người dân Nam Bộ','Kháng chiến','Tìm về cội nguồn'],
+        summary:'Kiệt tác văn học về vùng đất và con người Nam Bộ, được dựng thành phim điện ảnh với cảnh quay hùng vĩ.',
+        keyPoints:['Vẻ đẹp thiên nhiên Nam Bộ hoang sơ','Tình người trong gian khó','Tinh thần yêu nước từ buổi đầu','Hành trình trưởng thành của tuổi thơ'],
+        filmInfo:{year:2023, director:'Nguyễn Quang Dũng', note:'Bom tấn điện ảnh cuối 2023'}
+      },
+      {
+        emoji:'🏮', title:'Truyện Kiều', author:'Nguyễn Du',
+        tags:['Thơ cổ điển','Kinh điển VN','Di sản UNESCO'],
+        coverBg:'linear-gradient(135deg,#4a0a0a,#8b1a1a)',
+        excerpt:'Cuộc đời đầy trắc trở của nàng Kiều tài sắc vẹn toàn — bị bán vào lầu xanh, lưu lạc giang hồ, yêu và mất đi người yêu — nhưng cuối cùng đoàn tụ sau mười lăm năm chia cắt.',
+        comicPanels:[
+          {emoji:'🌺',bubble:'"Trăm năm trong cõi người ta / Chữ tài chữ mệnh khéo là ghét nhau"',art:'🌸',type:'narrate'},
+          {emoji:'💔',bubble:'Kim Trọng ơi... thiếp không thể giữ lời thề!',art:'🌙'},
+          {emoji:'⚔️',bubble:'Tú Bà! Ngươi không thể giam cầm ta mãi!',art:'🔥',sfx:'!'},
+          {emoji:'🗡️',bubble:'Từ Hải - người anh hùng giữa đất trời.',art:'⚡'},
+          {emoji:'🌊',bubble:'Gieo mình xuống dòng sông Tiền Đường...',art:'💧'},
+          {emoji:'🌈',bubble:'"Chữ trinh đáng giá nghìn vàng / Đem thân vào chốn bụi nhơ..."',art:'🌟'},
+        ],
+        videos:['Truyện Kiều - Tóm tắt đầy đủ','Kiều 2021 - Phim điện ảnh','Vẻ đẹp ngôn ngữ thơ Nguyễn Du'],
+        chapters:['Hội ngộ Kim Trọng','Gia biến và lưu lạc','Lầu xanh Tú Bà','Từ Hải anh hùng','Đoàn tụ'],
+        summary:'Kiệt tác thơ Nôm của đại thi hào Nguyễn Du — được công nhận là di sản văn hóa thế giới, và chuyển thể thành phim năm 2021.',
+        keyPoints:['Ngôn ngữ thơ Nôm đỉnh cao','Số phận người phụ nữ dưới chế độ phong kiến','Khát vọng tự do và tình yêu','Di sản văn hóa phi vật thể UNESCO'],
+        filmInfo:{year:2021, director:'Mai Thu Huyền', note:'Phim chuyển thể từ Đoạn Trường Tân Thanh'}
+      }
+    ]
+  },
+  {
+    id:'tieu-thuyet', emoji:'📕', title:'Tiểu Thuyết', color:'#f06292',
+    desc:'Những tác phẩm văn học kinh điển và hiện đại',
+    count:'240 cuốn',
+    books:[
+      {
+        emoji:'🌊', title:'Ông Già và Biển Cả', author:'Ernest Hemingway',
+        tags:['Kinh điển','Phiêu lưu','Nobel'],
+        coverBg:'linear-gradient(135deg,#1a3a5c,#0d7090)',
+        excerpt:'Câu chuyện về một ngư dân già Santiago, sau 84 ngày không đánh được cá, quyết tâm ra khơi xa và đối mặt với con cá kiếm khổng lồ ngoài Vịnh Mexico.',
+        comicPanels:[
+          {emoji:'🎣',bubble:'84 ngày rồi... chưa một con cá nào.',art:'🌅'},
+          {emoji:'🚤',bubble:'Hôm nay ta sẽ ra thật xa!',art:'⛵'},
+          {emoji:'🐟',bubble:'Một con cá khổng lồ... chưa ai thấy bao giờ!',art:'🌊'},
+          {emoji:'⚔️',bubble:'Chiến đấu đến hơi thở cuối cùng!',art:'💪'},
+        ],
+        videos:['Tóm tắt: Ông Già và Biển Cả (8 phút)','Phân tích nhân vật Santiago','Ernest Hemingway - Cuộc đời & Tác phẩm'],
+        chapters:['Chương 1: Người ngư dân già','Chương 2: Ra khơi','Chương 3: Con cá kiếm','Chương 4: Cuộc chiến','Chương 5: Trở về'],
+        summary:'Tác phẩm ca ngợi tinh thần bất khuất, kiên cường của con người trước thiên nhiên và số phận. Santiago thua về thể xác nhưng không thua về ý chí.',
+        keyPoints:['Con người có thể bị tiêu diệt nhưng không thể bị đánh bại','Mối quan hệ giữa con người và thiên nhiên','Ẩn dụ về cuộc đời và sự kiên trì','Phong cách viết tối giản đặc trưng của Hemingway']
+      },
+      {
+        emoji:'🌻', title:'Những Người Khốn Khổ', author:'Victor Hugo',
+        tags:['Kinh điển','Xã hội','Pháp'],
+        coverBg:'linear-gradient(135deg,#4a1a6b,#7b1fa2)',
+        excerpt:'Jean Valjean, một tù nhân được tha sau 19 năm, tìm kiếm sự cứu chuộc trong xã hội Pháp thế kỷ 19 đầy bất công và nghèo đói.',
+        comicPanels:[
+          {emoji:'⛓️',bubble:'19 năm trong ngục tối vì một ổ bánh mì.',art:'🏛️'},
+          {emoji:'🕯️',bubble:'Giám mục đã tha thứ cho ta... ta phải sống xứng đáng.',art:'⛪'},
+          {emoji:'👧',bubble:'Cosette... ta sẽ bảo vệ con.',art:'🌸'},
+          {emoji:'⚖️',bubble:'Javert không bao giờ bỏ cuộc!',art:'🏴'},
+        ],
+        videos:['Tóm tắt: Những Người Khốn Khổ','Bối cảnh nước Pháp thế kỷ 19','Ý nghĩa nhân văn trong tác phẩm'],
+        chapters:['Phần 1: Fantine','Phần 2: Cosette','Phần 3: Marius','Phần 4: Tình Ca Phố Plumet','Phần 5: Jean Valjean'],
+        summary:'Một sử thi về tình người, lòng trắc ẩn và sự cứu chuộc trong xã hội Pháp thế kỷ 19.',
+        keyPoints:['Phê phán bất công xã hội và nghèo đói','Sức mạnh của lòng từ bi','Cuộc nội tâm giữa cái thiện và cái ác','Tình yêu thương vô điều kiện']
+      }
+    ]
+  },
+  {
+    id:'truyen-tranh', emoji:'🎨', title:'Truyện Tranh', color:'#64b5f6',
+    desc:'Manga, comic và đồ họa truyện sinh động',
+    count:'380 cuốn',
+    books:[
+      {
+        emoji:'⚡', title:'Naruto', author:'Masashi Kishimoto',
+        tags:['Manga','Hành động','Ninja'],
+        coverBg:'linear-gradient(135deg,#ff6600,#cc3300)',
+        excerpt:'Naruto Uzumaki, một ninja trẻ bị xa lánh vì chứa đựng cửu vĩ yêu hồ trong mình, mơ ước trở thành Hokage của làng Lá.',
+        comicPanels:[
+          {emoji:'🍜',bubble:'Ramen miso! Ngon nhất thiên hạ!',art:'🌀'},
+          {emoji:'🥷',bubble:'Ta sẽ trở thành Hokage! Tin tao đi!',art:'🍃'},
+          {emoji:'🔥',bubble:'Cửu Vĩ... đừng kiểm soát ta!',art:'⚡'},
+          {emoji:'🌸',bubble:'Sakura, Sasuke... chúng ta là đội 7!',art:'💪'},
+        ],
+        videos:['Naruto - Tập 1 Review','10 kỹ thuật mạnh nhất Naruto','Lịch sử làng lá Konoha'],
+        chapters:['Arc 1: Học viện ninja','Arc 2: Kỳ thi Chunin','Arc 3: Hành trình tìm Tsunade','Arc 4: Sasuke rời làng','Arc 5: Tập hợp đội Kakashi'],
+        summary:'Hành trình trưởng thành đầy cảm xúc của Naruto, từ cậu bé bị xa lánh đến người hùng được cả làng kính trọng.',
+        keyPoints:['Không từ bỏ dù hoàn cảnh khó khăn','Sức mạnh của tình bạn','Vòng tròn hận thù và cách phá vỡ','Truyền thống ninja và gia đình']
+      },
+      {
+        emoji:'🏴‍☠️', title:'One Piece', author:'Eiichiro Oda',
+        tags:['Manga','Phiêu lưu','Hải tặc'],
+        coverBg:'linear-gradient(135deg,#1a4a8a,#0d2d6e)',
+        excerpt:'Monkey D. Luffy và băng hải tặc Mũ Rơm phiêu lưu trên biển Grand Line để tìm kho báu One Piece và trở thành Vua Hải Tặc.',
+        comicPanels:[
+          {emoji:'🌊',bubble:'Ta sẽ là Vua Hải Tặc!',art:'⛵'},
+          {emoji:'🍖',bubble:'Thịt! Thịt! Thịt!',art:'😄'},
+          {emoji:'💪',bubble:'Gomu Gomu no... PISTOL!',art:'⚡'},
+          {emoji:'👒',bubble:'Những người bạn của ta... họ là kho báu!',art:'🌟'},
+        ],
+        videos:['One Piece - Câu chuyện bắt đầu','Top 10 arc hay nhất','Bí ẩn One Piece là gì?'],
+        chapters:['Đảo Syrup','East Blue Saga','Alabasta','Skypiea','Water 7'],
+        summary:'Cuộc phiêu lưu vĩ đại nhất lịch sử manga, nơi tình bạn, tự do và giấc mơ được tôn vinh.',
+        keyPoints:['Tự do và giấc mơ cá nhân','Tình đồng đội vượt lên tất cả','Phê phán quyền lực và bất công','Thế giới biển rộng lớn và bí ẩn']
+      }
+    ]
+  },
+  {
+    id:'sach-giao-khoa', emoji:'📐', title:'Sách Giáo Khoa', color:'#81c784',
+    desc:'Kiến thức từ lớp 1 đến 12 và đại học',
+    count:'160 cuốn',
+    books:[
+      {
+        emoji:'🔢', title:'Toán 10 - Đại Số & Giải Tích', author:'Bộ GD&ĐT',
+        tags:['Toán học','Lớp 10','THPT'],
+        coverBg:'linear-gradient(135deg,#1b5e20,#2e7d32)',
+        excerpt:'Chương trình Toán lớp 10 bao gồm đại số, hàm số, phương trình, bất phương trình và giới thiệu giải tích cơ bản.',
+        comicPanels:[
+          {emoji:'📊',bubble:'y = ax + b... đây là phương trình đường thẳng!',art:'📈'},
+          {emoji:'🔺',bubble:'Hàm số bậc hai có đồ thị là parabola!',art:'📉'},
+          {emoji:'🧮',bubble:'Giải bất phương trình: chia 2 vế, đổi chiều!',art:'✏️'},
+          {emoji:'💡',bubble:'Ứng dụng trong thực tế: tính quỹ đạo tên lửa!',art:'🚀'},
+        ],
+        videos:['Hàm số bậc nhất - Giảng dạy trực quan','Giải phương trình bậc 2 nhanh','Luyện đề Toán 10 có đáp án'],
+        chapters:['Chương 1: Mệnh đề - Tập hợp','Chương 2: Hàm số','Chương 3: Phương trình & bất PT','Chương 4: Vectơ','Chương 5: Lượng giác'],
+        summary:'Nền tảng toán học quan trọng cho học sinh THPT, cầu nối giữa toán cơ bản và toán nâng cao.',
+        keyPoints:['Tư duy logic và trừu tượng','Kỹ năng tính toán nhanh chính xác','Ứng dụng toán vào thực tiễn','Chuẩn bị cho kỳ thi THPT Quốc Gia']
+      },
+      {
+        emoji:'🧪', title:'Hóa Học 12', author:'Bộ GD&ĐT',
+        tags:['Hóa học','Lớp 12','THPT'],
+        coverBg:'linear-gradient(135deg,#00695c,#004d40)',
+        excerpt:'Hóa học 12 bao gồm hóa học hữu cơ nâng cao, polymer, hóa học đại cương và ứng dụng trong đời sống.',
+        comicPanels:[
+          {emoji:'⚗️',bubble:'Este hóa... phản ứng ester hóa giữa axit và ancol!',art:'🧪'},
+          {emoji:'🔬',bubble:'Polymer là gì? Nhựa, cao su đều là polymer!',art:'⚛️'},
+          {emoji:'💊',bubble:'Amin và amino axit - nền tảng của protein!',art:'🧬'},
+          {emoji:'🏭',bubble:'Ứng dụng hóa học trong công nghiệp!',art:'🌍'},
+        ],
+        videos:['Este - Lipit: Bài giảng đầy đủ','Polymer và ứng dụng','Ôn thi hóa 12: Phương pháp bảo toàn'],
+        chapters:['Ester - Lipit','Cacbohidrat','Amin - Amino axit','Polymer','Đại cương kim loại'],
+        summary:'Hoàn thiện kiến thức hóa học, chuẩn bị cho kỳ thi đại học và nền tảng cho ngành STEM.',
+        keyPoints:['Hóa học hữu cơ và ứng dụng','Phương pháp giải nhanh trắc nghiệm','Kết nối hóa học với cuộc sống','Tư duy phân tích phân tử']
+      }
+    ]
+  },
+  {
+    id:'co-tich', emoji:'🧚', title:'Truyện Cổ Tích', color:'#ffb74d',
+    desc:'Cổ tích Việt Nam và thế giới cho mọi lứa tuổi',
+    count:'190 cuốn',
+    books:[
+      {
+        emoji:'🎋', title:'Tấm Cám', author:'Truyện dân gian Việt Nam',
+        tags:['Cổ tích VN','Thiếu nhi','Truyền thống'],
+        coverBg:'linear-gradient(135deg,#7b4f00,#a0660a)',
+        excerpt:'Câu chuyện về Tấm hiền lành, chịu thương chịu khó bị mẹ kế và Cám ức hiếp, nhưng nhờ sự giúp đỡ của Bụt, cuối cùng được hạnh phúc bên nhà vua.',
+        comicPanels:[
+          {emoji:'🐟',bubble:'Cá bống ơi, bống ơi! Lên ăn cơm vàng...',art:'🌊'},
+          {emoji:'✨',bubble:'Bụt hiện ra! Ta sẽ giúp con đến dự hội!',art:'🌟'},
+          {emoji:'👠',bubble:'Chiếc hài vàng chỉ vừa chân một người...',art:'🏯'},
+          {emoji:'🌺',bubble:'Tấm và nhà vua sống hạnh phúc mãi mãi!',art:'🌈'},
+        ],
+        videos:['Tấm Cám - Phim hoạt hình','Ý nghĩa truyện Tấm Cám','So sánh Tấm Cám và Cinderella'],
+        chapters:['Phần 1: Cuộc sống khổ cực','Phần 2: Bụt hiện ra','Phần 3: Dự hội làng','Phần 4: Trở thành hoàng hậu','Phần 5: Thiện thắng ác'],
+        summary:'Bài học về lòng hiền lành, chăm chỉ và niềm tin vào sự công bằng của cuộc đời.',
+        keyPoints:['Thiện lương sẽ được đền đáp','Phê phán lòng ghen tị và ác độc','Nét đẹp văn hóa dân gian Việt Nam','Bài học về kiên nhẫn và lòng tốt']
+      },
+      {
+        emoji:'🦢', title:'Nàng Tiên Cá', author:'Hans Christian Andersen',
+        tags:['Cổ tích TG','Lãng mạn','Đan Mạch'],
+        coverBg:'linear-gradient(135deg,#006994,#005580)',
+        excerpt:'Nàng tiên cá nhỏ xinh đẹp dưới đáy biển từ bỏ tất cả để được lên sống trên mặt đất vì tình yêu với một vị hoàng tử.',
+        comicPanels:[
+          {emoji:'🐚',bubble:'Ước gì ta có thể lên trên mặt đất...',art:'🌊'},
+          {emoji:'🧙‍♀️',bubble:'Ta có thể ban cho ngươi đôi chân... nhưng mỗi bước đi sẽ như dao cắt.',art:'💜'},
+          {emoji:'🤴',bubble:'Nàng có đôi mắt đẹp nhất ta từng thấy...',art:'🏰'},
+          {emoji:'🌅',bubble:'Tình yêu chân thật... dù không trọn vẹn.',art:'✨'},
+        ],
+        videos:['Nàng Tiên Cá - Animated','Ý nghĩa sâu sắc của truyện','Andersen: Thiên tài cổ tích'],
+        chapters:['Đáy biển sâu','Gặp hoàng tử','Gặp mụ phù thủy biển','Trên mặt đất','Kết thúc đau thương'],
+        summary:'Câu chuyện về tình yêu hy sinh, sự đánh đổi và vẻ đẹp của tâm hồn cao thượng.',
+        keyPoints:['Sức mạnh và đau khổ của tình yêu','Hy sinh vì người mình yêu','Vẻ đẹp không đủ nếu thiếu tâm hồn','Cái kết không có hậu dạy ta về thực tế']
+      }
+    ]
+  },
+  {
+    id:'khoa-hoc', emoji:'🔬', title:'Khoa Học', color:'#4fc3f7',
+    desc:'Vật lý, thiên văn, sinh học và khám phá',
+    count:'145 cuốn',
+    books:[
+      {
+        emoji:'🌌', title:'Lược Sử Thời Gian', author:'Stephen Hawking',
+        tags:['Vật lý lý thuyết','Vũ trụ học','Bestseller'],
+        coverBg:'linear-gradient(135deg,#0a0a2e,#1a1a6e)',
+        excerpt:'Hawking giải thích nguồn gốc vũ trụ, lỗ đen, bản chất của thời gian và không gian cho người đọc phổ thông một cách đầy thú vị.',
+        comicPanels:[
+          {emoji:'💥',bubble:'Vũ trụ bắt đầu từ một điểm cực nhỏ - Vụ Nổ Lớn!',art:'🌌'},
+          {emoji:'🕳️',bubble:'Lỗ đen... nơi mà ngay cả ánh sáng cũng không thoát ra được!',art:'⚫'},
+          {emoji:'⏳',bubble:'Thời gian không phải là tuyệt đối. Einstein đã chứng minh!',art:'🔄'},
+          {emoji:'🌠',bubble:'Vũ trụ đang giãn nở... và ngày càng nhanh hơn!',art:'✨'},
+        ],
+        videos:['Lỗ đen là gì? Giải thích dễ hiểu','Vụ Nổ Lớn Big Bang','Stephen Hawking - Thiên tài phi thường'],
+        chapters:['Bức tranh vũ trụ','Không gian và thời gian','Sự giãn nở vũ trụ','Lý thuyết Hạt Nhân','Lỗ đen','Mũi tên thời gian'],
+        summary:'Cuốn sách khoa học bán chạy nhất mọi thời đại, đưa vật lý lý thuyết phức tạp đến gần với mọi người.',
+        keyPoints:['Vũ trụ có điểm bắt đầu (Big Bang)','Lỗ đen và bức xạ Hawking','Thời gian là chiều thứ tư của không gian','Tìm kiếm lý thuyết vạn vật']
+      }
+    ]
+  },
+  {
+    id:'ky-nang', emoji:'💼', title:'Kỹ Năng Sống', color:'#ce93d8',
+    desc:'Phát triển bản thân, kỹ năng mềm và thành công',
+    count:'210 cuốn',
+    books:[
+      {
+        emoji:'🧠', title:'Đắc Nhân Tâm', author:'Dale Carnegie',
+        tags:['Kỹ năng mềm','Giao tiếp','Bestseller'],
+        coverBg:'linear-gradient(135deg,#4a0a6b,#6a1a9b)',
+        excerpt:'Cuốn sách kinh điển về nghệ thuật giao tiếp và tạo ảnh hưởng, giúp bạn chinh phục lòng người và xây dựng các mối quan hệ thành công.',
+        comicPanels:[
+          {emoji:'😊',bubble:'Nụ cười thật sự... không tốn tiền nhưng mang lại vô giá!',art:'🌟'},
+          {emoji:'👂',bubble:'Hãy lắng nghe nhiều hơn nói. Đó là bí quyết!',art:'💬'},
+          {emoji:'🎯',bubble:'Gọi tên người khác là âm thanh ngọt ngào nhất!',art:'✨'},
+          {emoji:'🤝',bubble:'Đừng phê bình, đừng lên án... hãy hiểu!',art:'❤️'},
+        ],
+        videos:['6 nguyên tắc chinh phục lòng người','Dale Carnegie - Người thay đổi thế giới','Áp dụng Đắc Nhân Tâm trong công việc'],
+        chapters:['Phần 1: Kỹ thuật cơ bản','Phần 2: 6 cách tạo thiện cảm','Phần 3: Nghệ thuật thuyết phục','Phần 4: Lãnh đạo hiệu quả'],
+        summary:'Cẩm nang giao tiếp và lãnh đạo bán chạy nhất thế giới trong hơn 80 năm qua.',
+        keyPoints:['Không phê bình, không lên án, không phàn nàn','Khen ngợi chân thành và hào phóng','Khơi dậy ý muốn mạnh mẽ nơi người khác','Lắng nghe là nghệ thuật vĩ đại nhất']
+      }
+    ]
+  },
+  {
+    id:'lich-su', emoji:'🏛️', title:'Lịch Sử', color:'#a5d6a7',
+    desc:'Lịch sử Việt Nam, thế giới và văn minh nhân loại',
+    count:'175 cuốn',
+    books:[
+      {
+        emoji:'⚔️', title:'Đại Việt Sử Ký Toàn Thư', author:'Ngô Sĩ Liên',
+        tags:['Lịch sử VN','Cổ sử','Di sản'],
+        coverBg:'linear-gradient(135deg,#5d0000,#8b1a1a)',
+        excerpt:'Bộ sử biên niên lớn nhất của Việt Nam, ghi chép lịch sử từ thời Hồng Bàng đến đầu thời Lê, là di sản văn hóa vô giá của dân tộc.',
+        comicPanels:[
+          {emoji:'🐉',bubble:'Lạc Long Quân và Âu Cơ - nguồn cội Bách Việt!',art:'🏔️'},
+          {emoji:'🏹',bubble:'Hai Bà Trưng khởi nghĩa chống quân Hán!',art:'⚡'},
+          {emoji:'⚓',bubble:'Bạch Đằng Giang - Ngô Quyền đại thắng!',art:'🌊'},
+          {emoji:'👑',bubble:'Lý Thái Tổ dời đô về Thăng Long năm 1010!',art:'🏯'},
+        ],
+        videos:['Lịch sử Việt Nam tóm tắt 4000 năm','Các triều đại phong kiến Việt Nam','Di sản văn hóa Đại Việt'],
+        chapters:['Kỷ Hồng Bàng','Kỷ Thục','Kỷ Triệu','Kỷ Ngô','Kỷ Đinh-Lê','Kỷ Lý','Kỷ Trần','Kỷ Lê'],
+        summary:'Pho sử vĩ đại của dân tộc Việt Nam, ghi chép trung thực và đầy đủ nhất về quá trình dựng nước và giữ nước.',
+        keyPoints:['4000 năm lịch sử dựng nước hào hùng','Tinh thần bất khuất chống ngoại xâm','Văn hóa và bản sắc dân tộc','Bài học lịch sử cho hôm nay']
+      }
+    ]
+  },
+  {
+    id:'thieu-nhi', emoji:'🧸', title:'Thiếu Nhi', color:'#ef9a9a',
+    desc:'Sách dành cho trẻ em từ 4 đến 15 tuổi',
+    count:'320 cuốn',
+    books:[
+      {
+        emoji:'🦁', title:'Hoàng Tử Bé', author:'Antoine de Saint-Exupéry',
+        tags:['Thiếu nhi','Triết học','Pháp'],
+        coverBg:'linear-gradient(135deg,#b8860b,#daa520)',
+        excerpt:'Một phi công bị nạn gặp hoàng tử bé đến từ tiểu hành tinh B-612, học được những bài học sâu sắc về tình yêu, sự cô đơn và ý nghĩa của cuộc sống.',
+        comicPanels:[
+          {emoji:'🌹',bubble:'Bông hoa của ta... dù có hàng nghìn bông khác, nhưng của ta là duy nhất!',art:'🌺'},
+          {emoji:'🦊',bubble:'Cậu cần thuần hóa ta... rồi ta mới đặc biệt với cậu!',art:'🌿'},
+          {emoji:'⭐',bubble:'Khi cậu nhìn lên bầu trời đêm... ta sẽ ở trên một trong những vì sao đó!',art:'🌌'},
+          {emoji:'🐍',bubble:'Điều quan trọng thì mắt thường không nhìn thấy được.',art:'✨'},
+        ],
+        videos:['Hoàng Tử Bé - Phim hoạt hình 2015','Ý nghĩa triết học trong Hoàng Tử Bé','Đọc cùng con: Hoàng Tử Bé'],
+        chapters:['Phi công bị nạn','Gặp hoàng tử bé','Tiểu hành tinh B-612','Hành trình 7 hành tinh','Trái đất','Con cáo','Bí mật của bông hoa'],
+        summary:'Cuốn sách thiếu nhi hay nhất mọi thời đại - thực ra là dành cho người lớn đã quên mất cách nhìn bằng trái tim.',
+        keyPoints:['Điều thực sự quan trọng là vô hình','Tình yêu là trách nhiệm và thuần hóa','Người lớn đã quên đi sự ngây thơ','Mỗi người đều có hành tinh riêng']
+      }
+    ]
+  }
+];
+
+// Search index
+const searchIndex = [];
+shelves.forEach(s=>{
+  s.books.forEach(b=>{
+    searchIndex.push({
+      shelfId:s.id, shelfTitle:s.title, shelfEmoji:s.emoji,
+      bookTitle:b.title, bookAuthor:b.author, bookEmoji:b.emoji,
+      book:b, shelf:s
+    });
+  });
+});
+
+// ======================================================
+// RENDER SHELVES
+// ======================================================
+function renderShelves(){
+  const grid = document.getElementById('shelfGrid');
+  grid.innerHTML = shelves.map(s=>`
+    <div class="shelf-card" id="shelf-${s.id}" style="--cat-color:${s.color}" onclick="openDrawer('${s.id}')">
+      <div class="shelf-header">
+        <div class="shelf-emoji">${s.emoji}</div>
+        <div class="shelf-title">${s.title}</div>
+        <div class="shelf-count">${s.count}</div>
+      </div>
+      <div class="shelf-toggle">
+        <span>Mở ngăn</span> <span class="arrow">▾</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ======================================================
+// DRAWER
+// ======================================================
+let currentShelf = null;
+
+function openDrawer(id){
+  const shelf = shelves.find(s=>s.id===id);
+  if(!shelf) return;
+  currentShelf = shelf;
+
+  document.querySelectorAll('.shelf-card').forEach(c=>{
+    c.classList.toggle('open', c.id===`shelf-${id}`);
+  });
+
+  document.getElementById('drawerEmoji').textContent = shelf.emoji;
+  document.getElementById('drawerTitle').textContent = shelf.title;
+  document.getElementById('drawerDesc').textContent = shelf.desc;
+
+  const list = document.getElementById('bookList');
+  list.innerHTML = shelf.books.map((b,i)=>`
+    <div class="book-item" onclick="openBook('${shelf.id}',${i})">
+      <div class="book-cover" style="background:${b.coverBg}">${b.emoji}</div>
+      <div class="book-info">
+        <div class="b-title">${b.title}</div>
+        <div class="b-author">✍️ ${b.author}</div>
+        <div class="b-tags">
+          ${b.tags.map(t=>`<span class="b-tag">${t}</span>`).join('')}
+          ${b.filmInfo ? `<span class="film-badge">🎬 Phim ${b.filmInfo.year}</span>` : ''}
+        </div>
+      </div>
+      <span class="book-arrow">›</span>
+    </div>
+  `).join('');
+
+  document.getElementById('drawerOverlay').classList.add('active');
+  document.getElementById('drawer').classList.add('active');
+}
+
+function closeDrawer(){
+  document.getElementById('drawerOverlay').classList.remove('active');
+  document.getElementById('drawer').classList.remove('active');
+  document.querySelectorAll('.shelf-card').forEach(c=>c.classList.remove('open'));
+}
+
+// ======================================================
+// MODAL
+// ======================================================
+let currentBook = null;
+let currentFormat = 'read';
+
+function openBook(shelfId, bookIdx){
+  const shelf = shelves.find(s=>s.id===shelfId);
+  const book = shelf.books[bookIdx];
+  currentBook = book;
+  currentFormat = 'read';
+
+  document.getElementById('modalEmoji').textContent = book.emoji;
+  document.getElementById('modalTitle').textContent = book.title;
+  document.getElementById('modalAuthor').textContent = '✍️ ' + book.author;
+
+  // Reset tabs
+  document.querySelectorAll('.fmt-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.fmt-tab')[0].classList.add('active');
+
+  // Render all panels
+  renderReadPanel(book);
+  renderComicPanel(book);
+  renderVideoPanel(book);
+  renderAudioPanel(book);
+  renderSummaryPanel(book);
+
+  // Show read panel
+  document.querySelectorAll('.content-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-read').classList.add('active');
+
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+function handleModalClick(e){
+  if(e.target===document.getElementById('modalOverlay')) closeModal();
+}
+
+function switchFormat(fmt, btn){
+  document.querySelectorAll('.fmt-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.content-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+fmt).classList.add('active');
+  currentFormat = fmt;
+}
+
+// ======================================================
+// PANEL RENDERERS
+// ======================================================
+
+// ---- READ PANEL: chapter-by-chapter reader ----
+function renderReadPanel(book){
+  const chapters = book.fullChapters || book.chapters.map((title,i)=>({
+    title,
+    text: book.chapterTexts ? book.chapterTexts[i] : generateChapterText(book, i)
+  }));
+  book._readChapters = chapters;
+  book._readIdx = 0;
+
+  const el = document.getElementById('panel-read');
+  el.innerHTML = `
+    <div class="reader-wrap">
+      <div class="reader-controls-top">
+        <div class="reader-chapter-tabs" id="readerTabs">
+          ${chapters.map((c,i)=>`
+            <button class="rct-btn ${i===0?'active':''}" onclick="gotoChapter(${i})">${i+1}</button>
+          `).join('')}
+        </div>
+        <div class="reader-font-controls">
+          <button class="rfont-btn" onclick="changeFontSize(-1)">A−</button>
+          <button class="rfont-btn" onclick="changeFontSize(1)">A+</button>
+        </div>
+      </div>
+      <div class="reader-chapter-title" id="readerChTitle">${chapters[0].title}</div>
+      <div class="reading-text" id="readerText" style="font-size:1rem">${formatChapterText(chapters[0].text)}</div>
+      <div class="reader-nav">
+        <button class="reader-nav-btn" id="readerPrev" onclick="prevChapter()" disabled>← Chương trước</button>
+        <span class="reader-page-info" id="readerPageInfo">Chương 1 / ${chapters.length}</span>
+        <button class="reader-nav-btn" id="readerNext" onclick="nextChapter()">Chương tiếp →</button>
+      </div>
+    </div>
+  `;
+  window._currentReadBook = book;
+}
+
+function formatChapterText(text){
+  return text.split('\n\n').map((p,i)=>
+    i===0
+      ? `<p class="first-letter">${p}</p>`
+      : `<p>${p}</p>`
+  ).join('');
+}
+
+function gotoChapter(idx){
+  const book = window._currentReadBook;
+  if(!book) return;
+  book._readIdx = idx;
+  const ch = book._readChapters[idx];
+  document.getElementById('readerChTitle').textContent = ch.title;
+  document.getElementById('readerText').innerHTML = formatChapterText(ch.text);
+  document.getElementById('readerText').scrollTop = 0;
+  document.getElementById('readerPageInfo').textContent = `Chương ${idx+1} / ${book._readChapters.length}`;
+  document.getElementById('readerPrev').disabled = idx===0;
+  document.getElementById('readerNext').disabled = idx===book._readChapters.length-1;
+  document.querySelectorAll('.rct-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.getElementById('readerText').parentElement.scrollTo({top:0,behavior:'smooth'});
+  document.querySelector('.modal-content').scrollTo({top:0,behavior:'smooth'});
+}
+function prevChapter(){ const b=window._currentReadBook; if(b&&b._readIdx>0) gotoChapter(b._readIdx-1); }
+function nextChapter(){ const b=window._currentReadBook; if(b&&b._readIdx<b._readChapters.length-1) gotoChapter(b._readIdx+1); }
+
+let readerFontSize = 1;
+function changeFontSize(d){
+  readerFontSize = Math.min(1.4, Math.max(0.8, readerFontSize + d*0.05));
+  const el = document.getElementById('readerText');
+  if(el) el.style.fontSize = readerFontSize + 'rem';
+}
+
+function generateChapterText(book, idx){
+  const chTitle = book.chapters ? book.chapters[idx] : `Chương ${idx+1}`;
+  const baseTexts = [
+    // Chapter 0 - Opening
+    `${book.excerpt}
+
+Câu chuyện bắt đầu trong một buổi sáng bình thường — nhưng không có gì là thực sự bình thường khi ta nhìn kỹ hơn. Ánh sáng rọi qua khung cửa sổ cũ kỹ, đổ những vệt vàng nhạt lên nền gỗ ọp ẹp. Trong góc phòng, nhân vật của chúng ta đang ngồi với những suy nghĩ nặng nề hơn cả đống sách vở xung quanh.
+
+"Không thể cứ như vậy mãi được," — đó là câu nói đầu tiên vang lên trong đầu, rõ ràng đến mức gần như có thể nghe thấy bằng tai.
+
+Tác giả ${book.author} đã dẫn dắt chúng ta vào thế giới của cuốn sách này bằng những dòng văn giàu hình ảnh và cảm xúc. Không hề vội vàng, không hề ép buộc — như một người kể chuyện già dặn biết rằng người nghe cần được chuẩn bị tâm hồn trước khi bước vào một hành trình dài.
+
+Bối cảnh được vẽ ra từ từ: những con người, những không gian, những mối quan hệ chằng chịt như mạng nhện — mỗi sợi tơ đều có câu chuyện riêng của nó. Và chính trong mạng lưới ấy, nhân vật trung tâm đang tìm cách thoát ra, hoặc có thể, tìm cách đi sâu vào hơn.
+
+Phần mở đầu này không chỉ là nền tảng của cốt truyện. Nó là lời tuyên ngôn của tác giả về những gì sẽ đến: sự phức tạp của con người, vẻ đẹp ẩn trong đau khổ, và câu hỏi muôn đời — ta sống để làm gì?
+
+Trang đầu khép lại. Nhưng cánh cửa vừa mở ra mới thực sự là điều quan trọng.`,
+
+    // Chapter 1
+    `Khi câu chuyện bắt đầu đi vào chiều sâu, ta mới nhận ra rằng mình đang được trao cho nhiều hơn là một cốt truyện đơn thuần. ${book.author} đang trao cho ta một tấm gương.
+
+Nhân vật đứng trước một ngã tư — không phải ngã tư đường phố, mà là ngã tư của những quyết định sẽ định hình cả cuộc đời. Lời nói từ người thân vang lên trong đầu: "Con đường nào cũng có cái giá của nó." Nhưng biết thế, mà vẫn không dễ chọn.
+
+Không khí của chương này đặc sệt như trước cơn mưa lớn. Mỗi cuộc hội thoại đều ẩn chứa những tầng ý nghĩa bên dưới những lời lẽ bình thường. Khi hai nhân vật nói chuyện về thời tiết, họ thực ra đang nói về điều gì đó hoàn toàn khác — và người đọc tinh tế sẽ cảm nhận được điều đó.
+
+"Có những điều không thể nói thành lời, chỉ có thể im lặng bên nhau mà hiểu" — đó là triết lý mà tác giả lồng ghép qua hành động của các nhân vật, không qua lời thuyết giảng.
+
+Flashback đầu tiên xuất hiện ở đây, khẽ hé lộ một mảnh quá khứ như ánh đèn chiếu vào căn phòng tối. Chưa đủ để hiểu tất cả, nhưng đủ để ta bắt đầu đặt câu hỏi đúng hướng.
+
+Chương kết thúc với một cảnh tưởng như bình thường — một bữa cơm gia đình, một buổi chiều tà trên phố — nhưng trong ánh mắt nhân vật chính, ta thấy một điều gì đó đang vỡ vụn âm thầm.`,
+
+    // Chapter 2
+    `Đây là chương mà mọi thứ bắt đầu chuyển động.
+
+Cho đến lúc này, câu chuyện như một con sông trôi chậm. Bây giờ, nó gặp thác. ${book.author} không cần phải báo trước — sự thay đổi đến tự nhiên, tất yếu, như mùa chuyển.
+
+Nhân vật bị ném vào một tình huống mà họ chưa bao giờ chuẩn bị sẵn sàng. Không có anh hùng nào sinh ra đã biết mình là anh hùng — họ chỉ là những con người bình thường bị đặt vào những hoàn cảnh phi thường. Và trong giây phút ấy, bản năng thực sự của họ hiện ra.
+
+"Sợ hãi không phải là yếu đuối. Sợ hãi mà vẫn bước tiếp — đó mới là dũng cảm."
+
+Sự xung đột giữa các nhân vật leo thang. Những lời nói được nén chặt từ bao lâu nay bắt đầu thoát ra như hơi từ nồi áp suất. Không ai thực sự xấu, không ai thực sự tốt — họ chỉ là những con người đang cố gắng sống sót theo cách riêng của mình.
+
+Cảnh quan thiên nhiên trong chương này được sử dụng như ngôn ngữ cảm xúc: trời u ám, gió thổi mang theo mùi đất ẩm, những cánh chim bay đột ngột khỏi tán cây. Thiên nhiên biết những gì sắp xảy ra, ngay cả khi con người chưa biết.
+
+Và rồi, cú ngoặt. Tình tiết bất ngờ xuất hiện ở trang cuối chương — không phải để gây sốc, mà để làm ta nhìn lại toàn bộ những gì đã đọc với đôi mắt hoàn toàn khác.`,
+
+    // Chapter 3
+    `"Không phải mọi vết thương đều chảy máu bên ngoài."
+
+Câu này không xuất hiện trực tiếp trong tác phẩm, nhưng nó là linh hồn của chương này. ${book.author} viết về nỗi đau nội tâm với sự tinh tế hiếm có — không phóng đại, không tối giản hóa, chỉ là sự thật thuần túy được ghi lại bằng bàn tay của một người từng chứng kiến.
+
+Nhân vật đứng ở đỉnh điểm của hành trình nội tâm. Tất cả những lớp bảo vệ đã bị bóc đi từng lớp một qua những chương trước. Giờ đây chỉ còn lại con người thực — với tất cả vẻ đẹp và xấu xí của nó.
+
+Có một cảnh hội thoại kéo dài trong chương này giữa hai nhân vật mà người đọc đã theo dõi từ đầu. Cuộc trò chuyện tưởng như đơn giản — chỉ là hai người ngồi uống trà — nhưng thực ra đó là toàn bộ cuộc đời của họ được nén vào trong một buổi chiều.
+
+"Có lẽ ta đã hiểu nhau sai từ đầu."
+"Không. Ta hiểu đúng. Chỉ là không dám thừa nhận."
+
+Tác giả không giải thích gì thêm sau dòng hội thoại đó. Và sự im lặng ấy nói lên tất cả.
+
+Phần cuối chương là một cảnh hồi ký — ngắn, nhẹ như một thoáng gió, nhưng đủ để làm ta thấy đau nhói. Vì đôi khi những ký ức đẹp nhất lại là những thứ gây đau đớn nhất.`,
+
+    // Chapter 4 - Finale
+    `Đây là chương cuối cùng, nhưng không phải là kết thúc.
+
+${book.author} đã dẫn chúng ta đi một hành trình dài — qua vui, buồn, hy vọng và vỡ mộng. Và bây giờ, ở đây, trước khi gập cuốn sách lại, ta được trao cho thứ quý giá nhất mà văn học có thể mang lại: sự hiểu biết.
+
+Nhân vật không trở thành người khác. Họ trở lại là chính mình — nhưng là phiên bản mình đã trải qua lửa và bước ra với vết sẹo, với trí tuệ, và với một trái tim vừa lớn hơn, vừa mềm hơn.
+
+"${book.excerpt}"
+
+Câu chuyện khép lại trong ánh sáng dịu dàng của buổi sáng sớm. Không phải ánh sáng của hạnh phúc, không phải ánh sáng của bi kịch — mà là ánh sáng của sự chấp nhận. Của việc nói với cuộc đời rằng: "Tôi đã ở đây. Tôi đã sống. Và tôi sẽ tiếp tục."
+
+Những trang sách cuối cùng đọc chậm lại như muốn níu kéo. Ta không muốn kết thúc — không phải vì câu chuyện chưa trọn vẹn, mà vì ta biết rằng khi gập sách lại, ta sẽ bước ra một thế giới khác với đôi mắt mới.
+
+Đó là phép màu của những cuốn sách vĩ đại.
+
+— Hết —`
+  ];
+  return baseTexts[idx % 5];
+}
+
+// ---- COMIC PANEL ----
+function buildComicPages(book){
+  // Each book gets multi-arc pages built from comicPanels + chapters
+  const arcs = book.comicArcs || book.chapters.map((ch,i)=>({
+    title: ch,
+    panels: [
+      ...(book.comicPanels || []).slice(i*2, i*2+2),
+      // Generate extra panels if needed
+      ...( (book.comicPanels||[]).slice(i*2, i*2+2).length < 2 ? [
+        {art: book.emoji||'📖', bubble: `${ch} — hành trình tiếp tục...`, type:'narrate'},
+        {art: '✨', bubble: 'Mọi thứ đang thay đổi...', sfx:'...'}
+      ] : [])
+    ]
+  }));
+  return arcs;
+}
+
+function renderComicPage(book, arcIdx){
+  const arcs = book._comicArcs;
+  const arc = arcs[arcIdx];
+  if(!arc) return '';
+
+  // Build a 2-column strip layout
+  const panels = arc.panels;
+  let rows = '';
+
+  // First panel: full width (tall banner)
+  if(panels[0]){
+    const p = panels[0];
+    const bubbleHtml = p.type==='narrate'
+      ? `<div class="cp-narrate">${p.bubble}</div>`
+      : p.type==='thought'
+        ? `<div class="cp-thought">💭 ${p.bubble}</div>`
+        : `<div class="cp-bubble">${p.bubble}</div>`;
+    rows += `
+      <div class="comic-row full">
+        <div class="comic-panel tall" style="min-height:200px">
+          <div class="cp-art" style="background:linear-gradient(135deg,${getComicBg(0)})">
+            <div class="cp-art-bg">${p.art}</div>
+            <div class="cp-art-main">${p.art}</div>
+            ${bubbleHtml}
+            ${p.sfx?`<div class="cp-sfx">${p.sfx}</div>`:''}
+          </div>
+          <div class="cp-caption">${book.title} · ${arc.title} · Trang 1</div>
+        </div>
+      </div>`;
+  }
+
+  // Remaining panels: 2 per row
+  for(let i=1; i<panels.length; i+=2){
+    const pair = panels.slice(i, i+2);
+    rows += `<div class="comic-row">`;
+    pair.forEach((p,j)=>{
+      const bubbleHtml = p.type==='narrate'
+        ? `<div class="cp-narrate">${p.bubble}</div>`
+        : p.type==='thought'
+          ? `<div class="cp-thought">💭 ${p.bubble}</div>`
+          : `<div class="cp-bubble">${p.bubble}</div>`;
+      rows += `
+        <div class="comic-panel">
+          <div class="cp-art" style="background:linear-gradient(135deg,${getComicBg(i+j)})">
+            <div class="cp-art-bg">${p.art}</div>
+            <div class="cp-art-main">${p.art}</div>
+            ${bubbleHtml}
+            ${p.sfx?`<div class="cp-sfx">${p.sfx}</div>`:''}
+          </div>
+          <div class="cp-caption">Trang ${i+j+1}</div>
+        </div>`;
+    });
+    rows += `</div>`;
+  }
+  return rows;
+}
+
+const COMIC_BGS = [
+  '#1a3a5c,#0d2d6e','#4a1a2a,#7b1fa2','#1a4a2a,#1b5e20',
+  '#3a1a00,#7a3000','#1a1a4a,#00264d','#4a001a,#880e4f',
+  '#0a2a0a,#1b5e20','#2a1a3a,#4a148c'
+];
+function getComicBg(i){ return COMIC_BGS[i % COMIC_BGS.length]; }
+
+function renderComicPanel(book){
+  book._comicArcs = buildComicPages(book);
+  book._comicArcIdx = 0;
+  _renderComicFull(book, 0);
+}
+
+function _renderComicFull(book, arcIdx){
+  const arcs = book._comicArcs;
+  const chapterTabs = arcs.map((a,i)=>`
+    <button class="comic-ch-btn ${i===arcIdx?'active':''}" onclick="gotoComicArc(${i})">${i+1}</button>
+  `).join('');
+
+  document.getElementById('panel-comic').innerHTML = `
+    <div class="comic-reader-wrap">
+      <div class="comic-nav-bar">
+        <div class="comic-chapter-tabs">${chapterTabs}</div>
+        <span class="comic-page-info">Chương ${arcIdx+1} / ${arcs.length}</span>
+        <div class="comic-nav-prev-next">
+          <button class="comic-nav-btn" id="comicPrev" onclick="prevComicArc()" ${arcIdx===0?'disabled':''}>← Trước</button>
+          <button class="comic-nav-btn" id="comicNext" onclick="nextComicArc()" ${arcIdx===arcs.length-1?'disabled':''}>Tiếp →</button>
+        </div>
+      </div>
+      <div class="comic-strip" id="comicStrip">
+        ${renderComicPage(book, arcIdx)}
+      </div>
+    </div>
+  `;
+  window._comicBook = book;
+}
+
+function gotoComicArc(idx){
+  const book = window._comicBook;
+  if(!book) return;
+  book._comicArcIdx = idx;
+  _renderComicFull(book, idx);
+  document.querySelector('.modal-content').scrollTo({top:0,behavior:'smooth'});
+}
+function prevComicArc(){ const b=window._comicBook; if(b&&b._comicArcIdx>0) gotoComicArc(b._comicArcIdx-1); }
+function nextComicArc(){ const b=window._comicBook; if(b&&b._comicArcIdx<b._comicArcs.length-1) gotoComicArc(b._comicArcIdx+1); }
+
+// ---- VIDEO PANEL: embed YouTube search ----
+function renderVideoPanel(book){
+  // Real YouTube search queries mapped to each book
+  const ytQueries = book.ytQueries || book.videos.map(v => encodeURIComponent(v + ' ' + book.title));
+  document.getElementById('panel-video').innerHTML = `
+    <div class="video-intro-msg">
+      <span style="font-size:1.5rem">▶️</span>
+      <span>Chọn video bên dưới để xem trên YouTube</span>
+    </div>
+    <div class="video-grid" id="ytVideoGrid">
+      ${book.videos.map((v,i)=>`
+        <div class="video-card yt-card" onclick="openYouTube('${ytQueries[i]||encodeURIComponent(v)}')">
+          <div class="video-thumb yt-thumb">
+            <div class="yt-thumb-bg" style="background:linear-gradient(135deg,${['#1a3a5c','#4a1a2a','#1a4a2a'][i%3]},${['#0d2d6e','#7b1fa2','#1b5e20'][i%3]})">
+              <span class="yt-thumb-emoji">${['📽️','🎬','🎥'][i%3]}</span>
+            </div>
+            <div class="yt-play-btn">
+              <svg viewBox="0 0 24 24" fill="white" width="28" height="28"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="yt-badge">YouTube</div>
+          </div>
+          <div class="video-info">
+            <div class="vi-title">${v}</div>
+            <div class="vi-meta">
+              <span>🔍 Tìm trên YouTube</span>
+              <span class="vi-dot"></span>
+              <span>Nhấn để xem</span>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="yt-embed-wrap" id="ytEmbedWrap" style="display:none;">
+      <div class="yt-embed-header">
+        <span id="ytEmbedTitle" style="font-weight:600;font-size:0.9rem;"></span>
+        <button onclick="closeYTEmbed()" style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:0.3rem 0.75rem;border-radius:6px;cursor:pointer;font-family:inherit;">✕ Đóng</button>
+      </div>
+      <div class="yt-iframe-wrap">
+        <iframe id="ytIframe" src="" frameborder="0" allowfullscreen allow="autoplay; encrypted-media" style="width:100%;height:100%;border-radius:10px;"></iframe>
+      </div>
+      <p class="yt-note">💡 Nếu video không tải, nhấn nút bên dưới để xem trực tiếp trên YouTube</p>
+      <a id="ytDirectLink" href="#" target="_blank" class="yt-direct-btn">🔗 Mở YouTube</a>
+    </div>
+  `;
+}
+
+function openYouTube(query){
+  const searchUrl = `https://www.youtube.com/results?search_query=${query}`;
+  // Try to embed YouTube search, fallback to opening new tab
+  const embedWrap = document.getElementById('ytEmbedWrap');
+  const iframe = document.getElementById('ytIframe');
+  const grid = document.getElementById('ytVideoGrid');
+  const titleEl = document.getElementById('ytEmbedTitle');
+  const directLink = document.getElementById('ytDirectLink');
+
+  // Decode for display
+  const label = decodeURIComponent(query).replace(/\+/g,' ');
+  titleEl.textContent = '🔍 ' + label;
+  directLink.href = searchUrl;
+
+  // Embed YouTube search page in iframe
+  iframe.src = searchUrl;
+  embedWrap.style.display = 'block';
+  grid.style.display = 'none';
+
+  embedWrap.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function closeYTEmbed(){
+  document.getElementById('ytEmbedWrap').style.display = 'none';
+  document.getElementById('ytVideoGrid').style.display = '';
+  document.getElementById('ytIframe').src = '';
+}
+
+// ---- AUDIO PANEL: Web Speech API TTS ----
+let ttsUtterance = null;
+let ttsPlaying = false;
+let ttsCurrentBook = null;
+let ttsCurrentChIdx = 0;
+
+function renderAudioPanel(book){
+  ttsCurrentBook = book;
+  ttsCurrentChIdx = 0;
+  stopTTS();
+
+  document.getElementById('panel-audio').innerHTML = `
+    <div class="audio-player">
+      <div class="ap-book-art">${book.emoji}</div>
+      <div class="ap-title">${book.title}</div>
+      <div class="ap-author">✍️ ${book.author}</div>
+
+      <div class="tts-status-bar">
+        <div class="tts-wave" id="ttsWave">
+          ${Array(12).fill(0).map((_,i)=>`<div class="tts-bar" style="animation-delay:${i*0.08}s"></div>`).join('')}
+        </div>
+        <span class="tts-status-txt" id="ttsStatusTxt">Sẵn sàng phát</span>
+      </div>
+
+      <div class="tts-reading-preview" id="ttsPreview">
+        <em style="color:var(--text3);font-size:0.82rem;">Nhấn ▶ để bắt đầu nghe đọc truyện...</em>
+      </div>
+
+      <div class="tts-controls">
+        <button class="audio-btn" onclick="ttsPrevChapter()" title="Chương trước">⏮</button>
+        <button class="audio-btn" onclick="ttsSlower()" title="Chậm hơn">🐢</button>
+        <button class="audio-btn play" id="ttsPlayBtn" onclick="toggleTTS()">▶</button>
+        <button class="audio-btn" onclick="ttsFaster()" title="Nhanh hơn">🐇</button>
+        <button class="audio-btn" onclick="ttsNextChapter()" title="Chương tiếp">⏭</button>
+      </div>
+
+      <div class="tts-speed-label" id="ttsSpeedLabel">Tốc độ: bình thường</div>
+
+      <div class="tts-voice-row">
+        <label style="font-size:0.75rem;color:var(--text3);">Giọng đọc:</label>
+        <select id="ttsVoiceSelect" onchange="setTTSVoice()" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:0.3rem 0.6rem;border-radius:6px;font-family:inherit;font-size:0.8rem;"></select>
+      </div>
+    </div>
+
+    <div style="font-size:0.75rem;color:var(--text3);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.1em;">📖 Danh sách chương</div>
+    <div class="chapter-list" id="ttsChapterList">
+      ${book.chapters.map((c,i)=>`
+        <div class="chapter-item ${i===0?'active':''}" id="ttsCh-${i}" onclick="ttsSelectChapter(${i})">
+          <span class="ch-num">${i+1}</span>
+          <span class="ch-name">${c}</span>
+          <span class="ch-dur" id="ttsDur-${i}">${8+i*3}:${String(i*7%60).padStart(2,'0')}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="tts-note">
+      💡 Sử dụng giọng đọc tự động (Text-to-Speech) của trình duyệt. Để có giọng tiếng Việt tốt nhất, hãy dùng Chrome hoặc Edge.
+    </div>
+  `;
+
+  populateTTSVoices();
+  window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined
+    ? (window.speechSynthesis.onvoiceschanged = populateTTSVoices)
+    : null;
+}
+
+let ttsRate = 1.0;
+let ttsVoice = null;
+
+function populateTTSVoices(){
+  const sel = document.getElementById('ttsVoiceSelect');
+  if(!sel || !window.speechSynthesis) return;
+  const voices = speechSynthesis.getVoices();
+  sel.innerHTML = '';
+
+  // Prefer Vietnamese voices first
+  const vn = voices.filter(v=>v.lang.startsWith('vi'));
+  const others = voices.filter(v=>!v.lang.startsWith('vi')).slice(0,10);
+  const list = [...vn, ...others];
+
+  if(list.length===0){
+    sel.innerHTML = '<option>Mặc định trình duyệt</option>';
+    return;
+  }
+  list.forEach((v,i)=>{
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${v.name} (${v.lang})`;
+    if(v.lang.startsWith('vi')) opt.style.fontWeight='bold';
+    sel.appendChild(opt);
+  });
+  ttsVoice = list[0];
+}
+
+function setTTSVoice(){
+  const sel = document.getElementById('ttsVoiceSelect');
+  const voices = speechSynthesis.getVoices();
+  const vn = voices.filter(v=>v.lang.startsWith('vi'));
+  const others = voices.filter(v=>!v.lang.startsWith('vi')).slice(0,10);
+  const list = [...vn, ...others];
+  ttsVoice = list[parseInt(sel.value)] || null;
+  if(ttsPlaying){ stopTTS(); startTTS(); }
+}
+
+function getTTSText(book, idx){
+  const title = book.chapters[idx] || `Chương ${idx+1}`;
+  const body = book._readChapters ? book._readChapters[idx].text : generateChapterText(book, idx);
+  return `${title}. ${body}`;
+}
+
+function startTTS(){
+  if(!window.speechSynthesis) {
+    alert('Trình duyệt của bạn không hỗ trợ đọc văn bản. Vui lòng thử Chrome hoặc Edge.');
+    return;
+  }
+  const book = ttsCurrentBook;
+  if(!book) return;
+
+  const text = getTTSText(book, ttsCurrentChIdx);
+  const preview = document.getElementById('ttsPreview');
+  if(preview) preview.textContent = text.substring(0,120) + '...';
+
+  ttsUtterance = new SpeechSynthesisUtterance(text);
+  ttsUtterance.rate = ttsRate;
+  ttsUtterance.pitch = 1.0;
+  ttsUtterance.volume = 1.0;
+  ttsUtterance.lang = 'vi-VN';
+  if(ttsVoice) ttsUtterance.voice = ttsVoice;
+
+  ttsUtterance.onstart = ()=>{
+    ttsPlaying = true;
+    updateTTSUI(true);
+  };
+  ttsUtterance.onend = ()=>{
+    ttsPlaying = false;
+    // Auto next chapter
+    if(ttsCurrentChIdx < book.chapters.length - 1){
+      ttsCurrentChIdx++;
+      ttsSelectChapter(ttsCurrentChIdx);
+      startTTS();
+    } else {
+      updateTTSUI(false);
+      setTTSStatus('Đã đọc xong 🎉');
+    }
+  };
+  ttsUtterance.onerror = (e)=>{
+    ttsPlaying = false;
+    updateTTSUI(false);
+    setTTSStatus('Lỗi: ' + e.error);
+  };
+  ttsUtterance.onboundary = (e)=>{
+    if(e.name==='sentence'){
+      const snippet = text.substring(e.charIndex, e.charIndex+80);
+      const preview = document.getElementById('ttsPreview');
+      if(preview) preview.textContent = '🔊 ' + snippet + '...';
+    }
+  };
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(ttsUtterance);
+}
+
+function stopTTS(){
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  ttsPlaying = false;
+  updateTTSUI(false);
+}
+
+function toggleTTS(){
+  if(ttsPlaying){
+    stopTTS();
+    setTTSStatus('Đã dừng');
+  } else {
+    startTTS();
+    setTTSStatus('Đang đọc...');
+  }
+}
+
+function updateTTSUI(playing){
+  const btn = document.getElementById('ttsPlayBtn');
+  if(btn) btn.textContent = playing ? '⏸' : '▶';
+  const wave = document.getElementById('ttsWave');
+  if(wave) wave.classList.toggle('active', playing);
+}
+
+function setTTSStatus(msg){
+  const el = document.getElementById('ttsStatusTxt');
+  if(el) el.textContent = msg;
+}
+
+function ttsSelectChapter(idx){
+  const book = ttsCurrentBook;
+  if(!book) return;
+  ttsCurrentChIdx = idx;
+  document.querySelectorAll('.chapter-item').forEach((c,i)=>c.classList.toggle('active',i===idx));
+  setTTSStatus(`Chương ${idx+1}: ${book.chapters[idx]}`);
+  if(ttsPlaying){ stopTTS(); startTTS(); }
+}
+
+function ttsPrevChapter(){
+  if(ttsCurrentChIdx > 0) ttsSelectChapter(ttsCurrentChIdx-1);
+}
+function ttsNextChapter(){
+  const book = ttsCurrentBook;
+  if(book && ttsCurrentChIdx < book.chapters.length-1) ttsSelectChapter(ttsCurrentChIdx+1);
+}
+
+function ttsFaster(){
+  ttsRate = Math.min(2.0, ttsRate + 0.2);
+  updateSpeedLabel();
+  if(ttsPlaying){ stopTTS(); startTTS(); }
+}
+function ttsSlower(){
+  ttsRate = Math.max(0.4, ttsRate - 0.2);
+  updateSpeedLabel();
+  if(ttsPlaying){ stopTTS(); startTTS(); }
+}
+function updateSpeedLabel(){
+  const el = document.getElementById('ttsSpeedLabel');
+  if(!el) return;
+  const labels = {0.4:'rất chậm',0.6:'chậm',0.8:'hơi chậm',1.0:'bình thường',1.2:'hơi nhanh',1.4:'nhanh',1.6:'nhanh hơn',1.8:'rất nhanh',2.0:'cực nhanh'};
+  const key = Math.round(ttsRate*10)/10;
+  el.textContent = `Tốc độ: ${labels[key]||ttsRate+'x'} (${ttsRate.toFixed(1)}x)`;
+}
+
+function renderSummaryPanel(book){
+  const filmBlock = book.filmInfo ? `
+    <div class="summary-card" style="border-color:rgba(255,111,0,0.3)">
+      <h4>🎬 Thông tin phim chuyển thể</h4>
+      <p>
+        <strong style="color:var(--text)">Năm sản xuất:</strong> <span>${book.filmInfo.year}</span><br><br>
+        <strong style="color:var(--text)">Đạo diễn:</strong> <span>${book.filmInfo.director}</span><br><br>
+        <strong style="color:var(--text)">Ghi chú:</strong> <span>${book.filmInfo.note}</span>
+      </p>
+    </div>` : '';
+
+  document.getElementById('panel-summary').innerHTML = `
+    <div class="summary-card">
+      <h4>📋 Tóm tắt nội dung</h4>
+      <p>${book.summary}</p>
+    </div>
+    <div class="summary-card">
+      <h4>✦ Điểm nổi bật</h4>
+      <ul class="key-points">
+        ${book.keyPoints.map(p=>`<li>${p}</li>`).join('')}
+      </ul>
+    </div>
+    ${filmBlock}
+    <div class="summary-card">
+      <h4>📊 Thông tin sách</h4>
+      <p>
+        <strong style="color:var(--text)">Tác giả:</strong> <span>${book.author}</span><br><br>
+        <strong style="color:var(--text)">Thể loại:</strong> <span>${book.tags.join(', ')}</span><br><br>
+        <strong style="color:var(--text)">Số chương:</strong> <span>${book.chapters.length} chương</span><br><br>
+        <strong style="color:var(--text)">Video:</strong> <span>${book.videos.length} video hướng dẫn</span>
+      </p>
+    </div>
+  `;
+}
+
+// Stop TTS when modal closes
+const _origCloseModal = closeModal;
+function closeModal(){
+  stopTTS();
+  _origCloseModal();
+}
+
+// ======================================================
+// SEARCH
+// ======================================================
+const searchInput = document.getElementById('searchInput');
+const searchResultsEl = document.getElementById('searchResults');
+
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  if(q.length < 1){ searchResultsEl.classList.remove('active'); return; }
+
+  const results = searchIndex.filter(item=>
+    item.bookTitle.toLowerCase().includes(q) ||
+    item.bookAuthor.toLowerCase().includes(q) ||
+    item.shelfTitle.toLowerCase().includes(q) ||
+    item.book.tags.some(t=>t.toLowerCase().includes(q))
+  );
+
+  if(results.length===0){
+    searchResultsEl.innerHTML = '<div class="search-result-item"><span class="sri-emoji">🔎</span><div class="sri-info"><div class="sri-title">Không tìm thấy kết quả</div></div></div>';
+  } else {
+    searchResultsEl.innerHTML = results.slice(0,6).map(r=>`
+      <div class="search-result-item" onclick="selectSearchResult('${r.shelfId}',${shelves.find(s=>s.id===r.shelfId).books.indexOf(r.book)})">
+        <span class="sri-emoji">${r.bookEmoji}</span>
+        <div class="sri-info">
+          <div class="sri-title">${r.bookTitle}</div>
+          <div class="sri-cat">${r.shelfEmoji} ${r.shelfTitle} · ${r.bookAuthor}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  searchResultsEl.classList.add('active');
+});
+
+function selectSearchResult(shelfId, bookIdx){
+  searchResultsEl.classList.remove('active');
+  searchInput.value = '';
+  openDrawer(shelfId);
+  setTimeout(()=>openBook(shelfId, bookIdx), 300);
+}
+
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.search-wrap')) searchResultsEl.classList.remove('active');
+});
+
+// ======================================================
+// THEME
+// ======================================================
+function setTheme(cls, name){
+  document.body.className = cls;
+  document.querySelectorAll('.theme-btn').forEach(b=>{
+    b.classList.toggle('active', b.classList.contains('t-'+name) || (name==='dark' && b.classList.contains('t-dark')));
+  });
+}
+
+// ======================================================
+// INIT
+// ======================================================
+renderShelves();
+</script>
+</body>
+</html>
